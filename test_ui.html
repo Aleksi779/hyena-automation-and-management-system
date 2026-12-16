@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hyena · მფლობელის ჩატი</title>
+<style>
+  :root {
+    --bg: #f3f1ee;
+    --panel: #ffffff;
+    --ink: #1d1b19;
+    --muted: #7a746d;
+    --line: #e2ded8;
+    --client: #1d1b19;
+    --client-ink: #ffffff;
+    --bot: #ece8e2;
+    --warn-bg: #fff1d6;
+    --warn-ink: #7a4b00;
+    --accent: #2f6f5e;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #151413;
+      --panel: #1f1d1b;
+      --ink: #f1eeea;
+      --muted: #9a938b;
+      --line: #34312e;
+      --client: #e9e5df;
+      --client-ink: #1d1b19;
+      --bot: #2b2826;
+      --warn-bg: #3a2c10;
+      --warn-ink: #f2cf8b;
+      --accent: #6fbfa7;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Noto Sans Georgian", "Segoe UI", system-ui, sans-serif;
+    display: flex; justify-content: center;
+  }
+  .app {
+    width: 100%; max-width: 640px; height: 100%;
+    display: flex; flex-direction: column;
+    background: var(--panel);
+    border-left: 1px solid var(--line); border-right: 1px solid var(--line);
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 18px; border-bottom: 1px solid var(--line);
+  }
+  header h1 { font-size: 16px; margin: 0; font-weight: 600; }
+  header small { color: var(--muted); display: block; font-weight: 400; margin-top: 2px; }
+  button { font: inherit; cursor: pointer; }
+  .ghost {
+    background: none; border: 1px solid var(--line); color: var(--ink);
+    padding: 6px 12px; border-radius: 8px;
+  }
+  .ghost:hover { border-color: var(--muted); }
+  #log { flex: 1; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+  .empty { margin: auto; text-align: center; color: var(--muted); max-width: 320px; line-height: 1.5; }
+  .row { display: flex; flex-direction: column; max-width: 82%; gap: 4px; }
+  .row.client { align-self: flex-end; align-items: flex-end; }
+  .row.owner { align-self: flex-end; align-items: flex-end; }
+  .row.bot { align-self: flex-start; align-items: flex-start; }
+  .bubble { padding: 9px 13px; border-radius: 16px; line-height: 1.45; white-space: pre-wrap; word-break: break-word; }
+  .client .bubble { background: var(--client); color: var(--client-ink); border-bottom-right-radius: 5px; }
+  .owner .bubble { background: var(--accent); color: #fff; border-bottom-right-radius: 5px; }
+  .bot .bubble { background: var(--bot); border-bottom-left-radius: 5px; }
+  .silent .bubble { background: var(--warn-bg); color: var(--warn-ink); font-size: 14px; }
+  .row img { max-width: 220px; max-height: 260px; border-radius: 12px; display: block; }
+  .meta { font-size: 12px; color: var(--muted); white-space: pre-wrap; }
+  .typing .bubble { color: var(--muted); }
+  .think {
+    font-size: 12.5px; color: var(--muted); line-height: 1.5;
+    border: 1px dashed var(--line); border-radius: 10px; padding: 8px 10px;
+    white-space: pre-wrap; word-break: break-word;
+  }
+  .think summary { cursor: pointer; font-weight: 600; color: var(--ink); }
+  .think div { margin-top: 6px; }
+  #composer { border-top: 1px solid var(--line); padding: 12px 14px; }
+  #preview { display: none; align-items: center; gap: 10px; margin-bottom: 10px; }
+  #preview img { height: 56px; border-radius: 8px; }
+  #preview button { border: none; background: none; color: var(--muted); font-size: 20px; line-height: 1; }
+  .inputs { display: flex; gap: 8px; align-items: flex-end; }
+  #text {
+    flex: 1; resize: none; max-height: 120px; padding: 10px 12px;
+    border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink);
+    font: inherit; line-height: 1.4;
+  }
+  #text:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .icon { width: 42px; height: 42px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font-size: 18px; }
+  .send { height: 42px; padding: 0 18px; border: none; border-radius: 12px; background: var(--accent); color: #fff; font-weight: 600; }
+  .send:disabled { opacity: .5; cursor: default; }
+  .hint { margin-top: 8px; font-size: 12px; color: var(--muted); }
+  #drop {
+    position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+    background: rgba(0,0,0,.45); color: #fff; font-size: 20px; z-index: 5;
+  }
+  body { display: block; padding: 18px; }
+  .intro, .chat-layout { max-width: 1500px; margin: 0 auto; }
+  .intro, .side-card, dialog { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; color: var(--ink); }
+  .intro { padding: 16px 20px; margin-bottom: 16px; }
+  .intro h1 { font-size: clamp(19px, 3vw, 25px); margin: 0 0 6px; }
+  .intro p, .side-card p { margin: 5px 0; line-height: 1.55; }
+  .chat-layout { display: grid; grid-template-columns: minmax(240px, 0.9fr) minmax(360px, 1.55fr) minmax(265px, 1fr); gap: 16px; align-items: start; }
+  .app { max-width: none; height: clamp(485px, 76dvh, 900px); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+  #log { min-height: 64px; }
+  .side-card { margin-bottom: 12px; padding: 14px; overflow-wrap: anywhere; }
+  .side-card h2 { font-size: 17px; margin: 0 0 6px; }
+  .side-card ul, .guide ol { padding-inline-start: 22px; margin: 8px 0 0; }
+  .side-card li, .guide li { margin: 7px 0; }
+  .side-card a, dialog a { color: var(--accent); }
+  .guide summary { display: flex; justify-content: space-between; gap: 8px; padding: 12px; border-radius: 10px; background: #185644; color: #fff; font-size: 15px; font-weight: 650; cursor: pointer; list-style: none; }
+  .guide summary::-webkit-details-marker { display: none; }
+  .guide summary:hover { background: #104435; }
+  .guide-arrow { flex: none; }
+  .guide details[open] .guide-arrow { transform: rotate(180deg); }
+  .action { padding: 8px 12px; margin-top: 8px; border-radius: 9px; background: #185644; border: 1px solid #185644; color: white; font-weight: 650; }
+  .action:disabled { opacity: .55; cursor: default; }
+  #approval-card { scroll-margin-top: 18px; }
+  .payment-focus {
+    --pulse-color: #ffcd57;
+    --pulse-background: var(--panel);
+    border-color: var(--pulse-color);
+    background: color-mix(in srgb, var(--pulse-color) 20%, var(--pulse-background));
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--pulse-color) 38%, transparent);
+  }
+  .telegram-feature.payment-focus {
+    --pulse-color: #86efac;
+    --pulse-background: #185644;
+    border-color: var(--pulse-color);
+    background: color-mix(in srgb, var(--pulse-color) 12%, var(--pulse-background));
+  }
+  .payment-focus.pulse { animation: payment-pulse 1.15s ease-out 2; }
+  .side-card.purchase-pulse {
+    border-color: #ffcd57;
+    box-shadow: 0 0 0 4px #ffcd5780, 0 8px 28px #ffc84345;
+    animation: purchase-card-pulse 1.4s ease-in-out 5;
+  }
+  .telegram-feature.purchase-pulse {
+    border-color: #b4ffbd;
+    box-shadow: 0 0 0 4px #86efac80, 0 8px 28px #59e88255;
+    animation: telegram-purchase-pulse 1.4s ease-in-out 5;
+  }
+  @keyframes purchase-card-pulse {
+    0%, 100% { box-shadow: 0 0 0 3px #ffcd5770, 0 6px 18px #ffc84330; }
+    50% { box-shadow: 0 0 0 8px #ffcd5790, 0 10px 32px #ffc84365; transform: translateY(-3px); }
+  }
+  @keyframes telegram-purchase-pulse {
+    0%, 100% { box-shadow: 0 0 0 3px #86efac80, 0 6px 18px #59e88235; }
+    50% { box-shadow: 0 0 0 8px #86efac95, 0 10px 32px #59e88275; transform: translateY(-3px); }
+  }
+  @keyframes payment-pulse {
+    0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--pulse-color) 80%, transparent); transform: translateY(0); }
+    35% { transform: translateY(-3px); }
+    100% { box-shadow: 0 0 0 12px transparent; transform: translateY(0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .payment-focus.pulse, .side-card.purchase-pulse { animation: none; }
+  }
+  dialog { width: min(450px, calc(100% - 28px)); max-height: calc(100dvh - 28px); overflow-y: auto; padding: 20px; }
+  dialog::backdrop { background: #1119; }
+  dialog h2 { margin-top: 0; }
+  .payment-shortcut { padding: 6px 14px; background: var(--bot); }
+  .payment-shortcut a {
+    display: inline-block;
+    padding: 6px 12px;
+    border: 1px solid #c89c28;
+    border-radius: 9px;
+    background: #ffe08a;
+    color: #332605;
+    font-weight: 650;
+    text-decoration: none;
+  }
+  .payment-shortcut a:hover { background: #ffedb3; }
+  .payment-shortcut a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .guide { background: #f7ac12; border-color: #c6850c; color: #211700; }
+  .guide a { color: #15392c; text-decoration-thickness: 2px; }
+  .guide summary:focus-visible { outline-color: #211700; }
+  .guide details { margin-top: 14px; }
+  .telegram-feature { background: #185644; border-color: #2a8067; color: #fff; }
+  .telegram-feature .action { background: #fff; border-color: #fff; color: #164d3d; }
+  .telegram-feature .action:hover { background: #e1f4ea; }
+  .example-messages { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 9px; }
+  .example-message { max-width: 100%; text-align: left; color: var(--accent); font-size: 13px; font-weight: 650; padding: 7px 11px; border: 1px solid var(--accent); border-radius: 12px; background: var(--panel); }
+  .example-message:hover { background: var(--bot); }
+  .example-message:disabled { opacity: .55; cursor: default; }
+  @media (max-width: 1020px) {
+    .chat-layout { grid-template-columns: minmax(230px, .85fr) minmax(340px, 1.4fr); }
+    .sidebar-right { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  }
+  @media (max-width: 640px) {
+    body { padding: 10px; }
+    .chat-layout { display: flex; flex-direction: column; }
+    .chat-layout > * { width: 100%; }
+    .sidebar-right { display: block; }
+    .app { order: -1; }
+    .app { height: 68dvh; min-height: 435px; margin-bottom: 12px; }
+    .inputs { flex-wrap: wrap; }
+    #text { min-width: 60%; }
+  }
+</style>
+</head>
+<body>
+<header class="intro"><div><h1>Hyena · Messenger-ის ავტომატიზაცია</h1>
+  <p>ეს ჩატი Facebook Messenger-ის მაღაზიის ბოტის ფუნქციების გასატესტადაა. აქ შეგიძლია საუბრის სრული გზა გაიარო — პირველი კითხვიდან შეკვეთის გაფორმებამდე. მფლობელის დადასტურების შემდეგ შეკვეთა რეალურად ემატება დეშბორდს.</p>
+  </div></header>
+<div class="chat-layout">
+<aside class="capabilities sidebar-left" aria-label="ბოტის შესაძლებლობები">
+  <section class="side-card guide">
+    <h2>ბოტის შესაძლებლობები</h2>
+    <ul>
+      <li>პასუხობს კომპანიის, პროდუქტების, მარაგის, ფასების, საკურიერო მომსახურებისა და სხვა სერვისების შესახებ კითხვებს, როცა შესაბამისი ინფორმაცია აქვს.</li>
+      <li>იღებს შეკვეთას მიმოწერით, აგროვებს მონაცემებს და მფლობელს Telegram-ში უგზავნის დადასტურების მოთხოვნას. შეკვეთა დეშბორდზე თანხმობის შემდეგ ემატება.</li>
+    </ul>
+  <details><summary>რა ფუნქციები შემიძლია გამოვცადო?<span class="guide-arrow" aria-hidden="true">⌄</span></summary>
+  <ol>
+    <li><b>ნახე მარაგი.</b> გაგზავნე „რა ჩანთები გაქვთ?“ შემდეგ დააზუსტე მოდელის სახელი და ჰკითხე ფასი, ფერი, ზომა ან მასალა. ისტორია ბოტს ეხმარება მიხვდეს, რომელ ჩანთაზე აგრძელებ საუბარს.</li>
+      <li><b>გამოცადე ფოტოთი ამოცნობა.</b> გახსენი <a href="/dashboard#inventory" target="_blank" rel="noopener">დეშბორდის მარაგი ↗</a> და გადაიღე ერთი ჩანთის სქრინშოტი. ჩასვი Ctrl+V-ით ან აირჩიე 📎 ღილაკით. წინასწარ ნახავ ფოტოს და მოხსნაც შეგიძლია. მიაწერე „ეს ჩანთა რა ღირს?“ და გაგზავნე.</li>
+    <li><b>ჰკითხე პირობები.</b> მაგალითად, „ბათუმში მიწოდება რა ღირს?“, „რამდენ დღეში მივიღებ?“ ან „კურიერთან გადახდა შეიძლება?“ შეგიძლია ერთ შეტყობინებაში რამდენიმე კითხვაც დასვა.</li>
+    <li><b>შეუკვეთე მიმოწერით.</b> მიწერე „ეს ჩანთა მინდა“ ან რაიმე მსგავსი და უპასუხე ბოტის კითხვებს მოდელის, მიმღების, ტელეფონის, მისამართისა და გადახდის მეთოდის შესახებ. გადარიცხვის არჩევისას ჩატი გაჩვენებს სქრინის ეტაპს. თუ Telegram მიბმული არ გაქვს, შეკვეთა შეგიძლია ქვედა სექციიდან დაადასტურო ღილაკით „სატესტო შეკვეთის დადასტურება“; ტელეგრამის მიბმის შემთხვევაში დადასტურების შეტყობინება Telegram-ზე მოვა. სატესტო სქრინის ატვირთვა სავალდებულო არ არის.</li>
+      <li><b>შეამოწმე შეკვეთა.</b> Telegram-ის მიბმის შემდეგ შეკვეთის სრული მონაცემები და დადასტურების ღილაკი Telegram-ზეც მოვა. დადასტურებისას შეკვეთა რეალურად ემატება პროექტის დეშბორდსა და ბაზას, მარაგს ერთი ცალი აკლდება, ხოლო ჩარიცხვით გადახდა ფინანსებში გადახდილად აისახება. დადასტურებული შეკვეთა Day Delivery-ის ვებსაიტზეც ავტომატურად აიტვირთება; ადმინისტრატორს მხოლოდ კურიერის გამოძახება რჩება. გამოიყენე გამოგონილი სახელი, ტელეფონი და მისამართი. შედეგი ნახე <a href="/dashboard#orders" target="_blank" rel="noopener">პროექტის დეშბორდში ↗</a>.</li>
+  </ol></details>
+  </section>
+  <section class="side-card">
+    <h2>როდის ერთვება ადმინისტრატორი</h2>
+    <p>თუ ბოტს ზუსტი პასუხი ან შესაბამისი ინსტრუქცია არ აქვს, პასუხს აჩერებს და ადმინისტრატორს Telegram-ში ატყობინებს, რომ კლიენტს თავად უპასუხოს.</p>
+  </section>
+  <section class="side-card" id="approval-card">
+    <h2>გადარიცხვის სქრინის შემოწმება</h2>
+    <p>რეალურ მომხმარებელთან ადმინისტრატორი ამოწმებს ჩარიცხვის სქრინს ტელეგრამში და იქედან ადასტურებს მას. ამ სატესტო ჩატში სქრინის ატვირთვა სავალდებულო არ არის. თუ Telegram მიბმული არ გაქვს, შეკვეთა ამ სექციიდან დაადასტურე ქვემოთ არსებული ღილაკით, ხოლო ტელეგრამის მიბმის შემთხვევაში სრული შეკვეთის შეტყობინება და დადასტურება Telegram-ზე მოგივათ.</p>
+    <div id="guest-actions" hidden>
+      <button class="action" type="button" id="approve-demo" disabled>სატესტო შეკვეთის დადასტურება</button>
+      <p id="approval-status" role="status"></p>
+    </div>
+  </section>
+</aside>
+<main class="app">
+  <header><h1>Hyena · ჩატი</h1>
+    <button class="ghost" id="reset">თავიდან დაწყება</button>
+  </header>
+
+  <div id="log">
+
+  </div>
+
+  <div class="payment-shortcut" id="approval-shortcut" hidden><a href="#approval-card">შეკვეთის დადასტურება →</a></div>
+  <div id="composer">
+    <div class="example-messages" role="group" aria-label="მზა შეტყობინებები">
+      <button class="example-message" type="button">რა ჩანთები გაქვთ?</button>
+      <button class="example-message" type="button">ჩანთის შეძენა მსურს.</button>
+      <button class="example-message" type="button">საკურიერო მომსახურება გაქვთ?</button>
+    </div>
+    <div id="preview"><img id="previewImg" alt=""><button id="clearImg" title="ფოტოს მოხსნა">×</button></div>
+    <div class="inputs">
+      <button class="icon" id="attach" title="ფოტოს დამატება">📎</button>
+      <input type="file" id="file" accept="image/*" hidden>
+      <textarea id="text" rows="1" placeholder="შეტყობინება..."></textarea>
+      <button class="send" id="send">გაგზავნა</button>
+    </div>
+  </div>
+</main>
+<aside class="sidebar-right" aria-label="კურიერი და Telegram">
+  <section class="side-card">
+    <h2>შეკვეთის საკურიერო ვებსაიტზე ატვირთვა</h2>
+    <p>დადასტურების შემდეგ ბოტი მონაცემებს ავტომატურად ტვირთავს Day Delivery-ის საიტზე. წარმატებული ატვირთვის სქრინი ადმინისტრატორს Telegram-ში მისდის გადასამოწმებლად. ამის შემდეგ ადმინისტრატორს კურიერის გამოძახება რჩება.</p>
+    <a href="https://daydelivery.ge/" target="_blank" rel="noopener">Day Delivery ↗</a>
+  </section>
+  <section class="side-card telegram-feature" id="telegram-card" hidden>
+    <h2>გამოცადე ადმინისტრატორის როლი</h2>
+    <p><strong>სრული გამოცდილებისთვის გირჩევთ Telegram-ის მიბმას.</strong></p>
+    <ul>
+      <li>მოგივა შეკვეთის დასადასტურებელი შეტყობინება და შეძლებ თანხმობის მიცემას Telegram-იდან.</li>
+      <li>როცა მომხმარებელი გადახდის სქრინს გამოგზავნის, მიიღებ სურათს და მოთხოვნას, რომ გადახდა გადაამოწმო და დაადასტურო.</li>
+      <li>ბოტი შეგატყობინებს, როცა მომხმარებელი ჩანთის შეძენის სურვილს გამოთქვამს.</li>
+      <li>დადასტურებული სატესტო შეკვეთაც Day Delivery-ზე ავტომატურად აიტვირთება; Telegram-ზე მიიღებ ატვირთვის სქრინს, ხოლო კურიერის გამოძახება ადმინისტრატორს რჩება.</li>
+      <li>ადმინისტრატორის შეტყობინებას მიიღებ, თუ ბოტს კითხვაზე ზუსტი პასუხი არ აქვს ან პასუხში დარწმუნებული არ არის.</li>
+    </ul>
+    <button class="action" type="button" id="telegram-open">Telegram-ის დამატება</button>
+  </section>
+</aside>
+</div>
+<dialog id="telegram-dialog">
+  <h2>სრული ფუნქციონალის გამოსაცდელად დააკავშირეთ Telegram</h2>
+  <p>გთხოვთ, მიბმის მარტივი ნაბიჯები გაიაროთ. Telegram-თან კავშირით შეძლებთ ადმინისტრატორის მხარის ფუნქციების გამოცდასაც.</p>
+  <ol>
+    <li>დააჭირე „ბმულის შექმნას“ — შეიქმნება მხოლოდ შენი პირადი ჩატის დასაკავშირებელი ბმული.</li>
+    <li>გახსენი ბმული Telegram-ის მობილურ აპში ან Telegram Desktop-ში, Hyena-ს ბოტთან დააჭირე Start-ს და დაბრუნდი ამ გვერდზე. კომპიუტერის ბრაუზერში ბმულის გახსნა მიბმას ვერ ასრულებს.</li>
+    <li>კავშირი ავტომატურად შემოწმდება. საჭიროების შემთხვევაში დააჭირე „კავშირის შემოწმებას“.</li>
+  </ol>
+  <p><strong>დაკავშირების შემდეგ Telegram-ზე მიიღებ:</strong></p>
+  <ul>
+    <li>შეკვეთის სრულ მონაცემებსა და დასადასტურებელ ღილაკს;</li>
+    <li>შეტყობინებას, როცა მომხმარებელს ჩანთის შეძენა სურს;</li>
+    <li>გადახდის სქრინს გადასამოწმებლად;</li>
+    <li>ადმინისტრატორის შეტყობინებას, როცა ბოტი პასუხში დარწმუნებული არ არის;</li>
+    <li>Day Delivery-ზე ატვირთვის დამადასტურებელ სქრინს. კურიერის გამოძახება ადმინისტრატორს რჩება.</li>
+  </ul>
+  <p id="telegram-status" role="status"></p>
+  <p><a id="telegram-link" hidden target="_blank" rel="noopener">Telegram-ის აპის გახსნა ↗</a></p>
+  <button class="action" type="button" id="telegram-create">ბმულის შექმნა</button>
+  <button class="ghost" type="button" id="telegram-check">კავშირის შემოწმება</button>
+  <button class="ghost" type="button" id="telegram-remove" hidden>მიბმის გაუქმება</button>
+  <form method="dialog"><button class="ghost">დახურვა</button></form>
+</dialog>
+<div id="drop">აქ ჩააგდე ფოტო</div>
+
+<script>
+const chatApi = '/test';
+const isGuestChat = chatApi === '/demo';
+const approvalCard = document.getElementById('approval-card');
+const telegramCard = document.getElementById('telegram-card');
+const approveDemo = document.getElementById('approve-demo');
+const approvalStatus = document.getElementById('approval-status');
+const approvalShortcut = document.getElementById('approval-shortcut');
+const telegramDialog = document.getElementById('telegram-dialog');
+const telegramStatus = document.getElementById('telegram-status');
+const telegramLink = document.getElementById('telegram-link');
+let guestTelegramConnected = false;
+let guestTelegramStatusPromise = Promise.resolve();
+
+function showApproval(ready, payment = false) {
+  if (!isGuestChat) return;
+  if (guestTelegramConnected) {
+    approvalShortcut.hidden = true;
+    document.getElementById('guest-actions').hidden = true;
+    clearApprovalHighlight();
+    return;
+  }
+  approvalShortcut.hidden = false;
+  document.getElementById('guest-actions').hidden = false;
+  approveDemo.disabled = !ready;
+  approvalStatus.textContent = ready ? 'შეკვეთა მზადაა დასადასტურებლად.' : 'ჯერ შეავსე შეკვეთის მონაცემები.';
+  if (payment) highlightApproval();
+}
+
+function pulseCard(card, animation = 'pulse') {
+  card.classList.remove('pulse', 'purchase-pulse');
+  void card.offsetWidth;
+  card.classList.add('payment-focus', animation);
+}
+
+async function highlightApproval() {
+  await guestTelegramStatusPromise;
+  if (guestTelegramConnected) return;
+  pulseCard(approvalCard);
+  pulseCard(telegramCard);
+}
+
+async function highlightPurchaseIntent() {
+  if (!isGuestChat) return;
+  await guestTelegramStatusPromise;
+  if (guestTelegramConnected) {
+    telegramCard.classList.remove('payment-focus', 'pulse', 'purchase-pulse');
+    return;
+  }
+  pulseCard(approvalCard, 'purchase-pulse');
+  pulseCard(telegramCard, 'purchase-pulse');
+}
+
+function clearApprovalHighlight() {
+  approvalCard.classList.remove('payment-focus', 'pulse');
+  telegramCard.classList.remove('payment-focus', 'pulse', 'purchase-pulse');
+}
+
+async function guestAction(path, payload) {
+  const response = await fetch(chatApi + path, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.detail || 'მოთხოვნა ვერ შესრულდა. სცადე ხელახლა.');
+  return data;
+}
+
+async function updateTelegram(action) {
+  telegramStatus.textContent = 'იტვირთება…';
+  try {
+    const data = await guestAction('/telegram', { action });
+    guestTelegramConnected = Boolean(data.connected);
+    if (data.url) {
+      telegramLink.href = data.url;
+      telegramLink.hidden = false;
+    } else if (data.connected || action === 'disconnect') {
+      telegramLink.hidden = true;
+    }
+    document.getElementById('telegram-create').hidden = data.connected;
+    document.getElementById('telegram-remove').hidden = !data.connected;
+    telegramStatus.textContent = data.connected ? 'Telegram დაკავშირებულია.' : data.url ? 'გახსენი ბმული და დააჭირე Start-ს.' : 'Telegram ჯერ დაკავშირებული არ არის.';
+    document.getElementById('guest-actions').hidden = data.connected;
+    if (data.connected) {
+      approvalShortcut.hidden = true;
+      clearApprovalHighlight();
+    }
+    return data;
+  } catch (error) {
+    guestTelegramConnected = false;
+    document.getElementById('guest-actions').hidden = false;
+    telegramStatus.textContent = error.message;
+    return { connected: false };
+  }
+}
+
+if (isGuestChat) {
+  telegramCard.hidden = false;
+  guestTelegramStatusPromise = updateTelegram('status').then(data => {
+    if (!data.connected && !telegramDialog.open) telegramDialog.showModal();
+    return data;
+  });
+  const refreshTelegramConnection = () => {
+    if (!document.hidden) guestTelegramStatusPromise = updateTelegram('status');
+  };
+  window.addEventListener('focus', refreshTelegramConnection);
+  document.addEventListener('visibilitychange', refreshTelegramConnection);
+  document.getElementById('telegram-open').onclick = () => {
+    telegramDialog.showModal();
+    guestTelegramStatusPromise = updateTelegram('status');
+  };
+  document.getElementById('telegram-create').onclick = () => { guestTelegramStatusPromise = updateTelegram('link'); };
+  document.getElementById('telegram-check').onclick = () => { guestTelegramStatusPromise = updateTelegram('status'); };
+  document.getElementById('telegram-remove').onclick = () => { guestTelegramStatusPromise = updateTelegram('disconnect'); };
+  approveDemo.onclick = async () => {
+    const current = testId;
+    approveDemo.disabled = true;
+    try {
+      await guestAction('/approve', { test_id: current });
+      if (testId === current) await refreshOrderStatus();
+    } catch (error) {
+      if (testId !== current) return;
+      approvalStatus.textContent = error.message;
+      approveDemo.disabled = false;
+    }
+  };
+}
+
+const log = document.getElementById('log');
+const textEl = document.getElementById('text');
+const sendBtn = document.getElementById('send');
+const fileEl = document.getElementById('file');
+const previewBox = document.getElementById('preview');
+const previewImg = document.getElementById('previewImg');
+const dropEl = document.getElementById('drop');
+
+let history = [];       // საუბრის ისტორია
+let stage = null;       // შეკვეთის ეტაპი (როგორც რეალურ ბოტში)
+let pendingImage = null;
+let busy = false;
+let followupTimer = null;
+function makeTestId() {
+  if (crypto.randomUUID) return crypto.randomUUID();
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+    const r = Math.random() * 16 | 0;
+    return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+  });
+}
+let testId = sessionStorage.getItem('bagbot_test_id') || makeTestId();
+sessionStorage.setItem('bagbot_test_id', testId);
+let testOrderId = sessionStorage.getItem('bagbot_test_order_id') || null;
+let lastOrderNotice = '';
+
+function cancelFollowupTimer() {
+  if (followupTimer !== null) {
+    clearTimeout(followupTimer);
+    followupTimer = null;
+  }
+}
+
+function scheduleFollowup(delayMs) {
+  cancelFollowupTimer();
+  followupTimer = setTimeout(async () => {
+    followupTimer = null;
+    try {
+      const res = await fetch(chatApi + '/followup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ history, stage })
+      });
+      if (!res.ok) throw new Error('სერვერმა დააბრუნა ' + res.status);
+      const d = await res.json();
+      if (!d.reply) {
+        addRow('bot', { text: d.error || 'შეხსენება ვერ გაიგზავნა.', silent: true });
+        return;
+      }
+      addRow('bot', { text: d.reply, meta: '🔁 შეხსენება · კლიენტს პასუხი არ გაუცია' });
+      history.push({ role: 'bot', content: d.reply });
+    } catch (e) {
+      addRow('bot', { text: 'შეხსენების შეცდომა: ' + e.message, silent: true });
+    }
+  }, delayMs);
+}
+
+function scrollDown() { log.scrollTop = log.scrollHeight; }
+
+function addRow(kind, { text, image, images, meta, silent } = {}) {
+  const e0 = log.querySelector('.empty'); if (e0) e0.remove();
+  const row = document.createElement('div');
+  row.className = 'row ' + kind + (silent ? ' silent' : '');
+  if (image) { const i = document.createElement('img'); i.src = image; row.appendChild(i); }
+  if (text) { const b = document.createElement('div'); b.className = 'bubble'; b.textContent = text; row.appendChild(b); }
+  (images || []).forEach(u => { const i = document.createElement('img'); i.src = u; row.appendChild(i); });
+  if (meta) { const m = document.createElement('div'); m.className = 'meta'; m.textContent = meta; row.appendChild(m); }
+  log.appendChild(row);
+  scrollDown();
+  return row;
+}
+
+async function refreshOrderStatus() {
+  try {
+    const current = testId;
+    const res = await fetch(chatApi + '/order-status?test_id=' + encodeURIComponent(current));
+    const data = await res.json();
+    if (!res.ok || testId !== current) return;
+    if (data.state === 'waiting' && data.ready && approvalShortcut.hidden) showApproval(true);
+    if (data.state !== 'saved' || !data.order_id) return;
+    const key = `${testId}:${data.order_id}:${data.status}`;
+    if (key === lastOrderNotice) return;
+    lastOrderNotice = key;
+    testOrderId = data.order_id;
+    sessionStorage.setItem('bagbot_test_order_id', testOrderId);
+    addRow('bot silent', { text: data.message });
+    if (isGuestChat) {
+      approveDemo.disabled = true;
+      approvalShortcut.hidden = true;
+      clearApprovalHighlight();
+      approvalStatus.textContent = 'დადასტურებულია. იხილე შეკვეთა დეშბორდზე.';
+      stage = 'done';
+      return;
+    }
+    if (data.status === 'confirmed') {
+      stage = data.payment_method === 'transfer' && !data.payment_received_at ? 'awaiting_screenshot' : 'done';
+      if (data.mode === 'human') {
+        addRow('bot silent', { text: 'სატესტო Human რეჟიმში კლიენტთან ავტომატური დადასტურება/მადლობა გამოტოვებულია.' });
+        return;
+      }
+      const replies = data.customer_replies || [];
+      for (const reply of replies) {
+        history.push({ role: 'bot', content: reply });
+        addRow('bot', { text: reply });
+      }
+    }
+  } catch (_) {}
+}
+
+// ბოტის ფიქრის პროცესი: გააზრება, ლოდინი, ხელახალი კითხვა
+function addInfo(d) {
+  const lines = [];
+  if (d.thinking) lines.push('💭 გააზრება: ' + d.thinking);
+  if (d.wait) lines.push('⏱ ლოდინი პასუხამდე: ' + d.wait);
+  if (d.followup) lines.push('🔁 ' + d.followup);
+  if (!lines.length) return;
+  const row = document.createElement('div');
+  row.className = 'row bot';
+  const det = document.createElement('details');
+  det.className = 'think';
+  det.open = true;
+  const s = document.createElement('summary');
+  s.textContent = '🧠 ბოტის ფიქრის პროცესი';
+  const body = document.createElement('div');
+  body.textContent = lines.join('\n\n');
+  det.append(s, body);
+  row.appendChild(det);
+  log.appendChild(row);
+  scrollDown();
+}
+
+// ფოტოს შემცირება (მაქს. 1024px), რომ სწრაფად გაიგზავნოს
+function loadImage(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = reject;
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = reject;
+      img.onload = () => {
+        const max = 1024;
+        const scale = Math.min(1, max / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width * scale);
+        c.height = Math.round(img.height * scale);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        resolve(c.toDataURL('image/jpeg', 0.88));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function setImage(file) {
+  if (!file || !file.type.startsWith('image/')) return;
+  pendingImage = await loadImage(file);
+  previewImg.src = pendingImage;
+  previewBox.style.display = 'flex';
+}
+function clearImage() {
+  pendingImage = null; previewBox.style.display = 'none'; fileEl.value = '';
+}
+
+let retryRow = null;
+
+async function send(presetText, retry = null) {
+  if (busy) return;
+  const conversationId = testId;
+  if (isGuestChat) await guestTelegramStatusPromise;
+  if (busy || conversationId !== testId) return;
+  const text = retry ? retry.text : presetText ?? textEl.value.trim();
+  const image = retry ? retry.image : presetText ? null : pendingImage;
+  if (!text && !image) return;
+
+  cancelFollowupTimer();
+
+  busy = true; sendBtn.disabled = true;
+  retryRow?.remove();
+  retryRow = null;
+  if (!retry) addRow('client', { text, image });
+  if (!retry && !presetText) { textEl.value = ''; textEl.style.height = 'auto'; clearImage(); }
+  const typing = addRow('bot typing', { text: 'ბოტი წერს...' });
+
+  try {
+    const res = await fetch(chatApi + '/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ history, text, image, stage, test_id: testId, order_id: testOrderId })
+    });
+    if (!res.ok) throw new Error('სერვერმა დააბრუნა ' + res.status);
+    const d = await res.json();
+    typing.remove();
+    if (conversationId !== testId) return;
+    if (d.retryable) {
+      retryRow = addRow('bot', { text: d.reason, silent: true });
+      const retryButton = document.createElement('button');
+      retryButton.type = 'button';
+      retryButton.className = 'action';
+      retryButton.textContent = 'ხელახლა გაგზავნა';
+      retryButton.onclick = () => send(null, { text, image });
+      retryRow.appendChild(retryButton);
+      scrollDown();
+      return;
+    }
+    if (d.screenshot_requested || d.approval_ready) showApproval(Boolean(d.approval_ready), d.screenshot_requested);
+    if (isGuestChat && d.purchase_requested) highlightPurchaseIntent();
+    if (d.order_id) {
+      testOrderId = d.order_id;
+      sessionStorage.setItem('bagbot_test_order_id', testOrderId);
+    }
+
+    let debug = `confidence: ${d.confidence} · order: ${d.order_status} · stage: ${d.stage || '—'}`;
+    if (d.info) debug += '\n' + d.info;
+    stage = d.stage || null;
+    history.push({ role: 'client', content: d.client_note || text || '[ფოტო]' });
+    if (d.needs_human) {
+      addRow('bot', { text: 'ბოტი ჩუმდება, შენ უნდა უპასუხო.\nმიზეზი: ' + (d.reason || '—'), meta: debug, silent: true });
+    } else {
+      const replies = d.replies || [];
+      replies.forEach((r, i) => {
+        const last = i === replies.length - 1;
+        addRow('bot', { text: r, images: last ? d.photos : [], meta: last ? debug : '' });
+      });
+      if (!replies.length && (d.photos || []).length) addRow('bot', { images: d.photos, meta: debug });
+      if (!replies.length && !(d.photos || []).length) addRow('bot', { text: 'ბოტი კლიენტს არაფერს უგზავნის.', meta: debug, silent: true });
+      (d.bot_notes || []).forEach(n => history.push({ role: 'bot', content: n }));
+    }
+    if (d.owner_notify) {
+      addRow('bot', { text: '📩 მფლობელის გაფრთხილება (სატესტო რეჟიმი):\n' + d.owner_notify, silent: true });
+    }
+    addInfo(d);
+    if (d.followup_pending) scheduleFollowup(d.followup_delay_ms);
+  } catch (e) {
+    typing.remove();
+    addRow('bot', { text: 'შეცდომა: ' + e.message + '\nშეამოწმე ტერმინალი, uvicorn-ში წერია მიზეზი.', silent: true });
+  } finally {
+    busy = false; sendBtn.disabled = false; textEl.focus();
+  }
+}
+
+sendBtn.onclick = () => send();
+const exampleMessages = document.querySelectorAll('.example-message');
+for (const example of exampleMessages) {
+  example.onclick = async () => {
+    if (busy) return;
+    for (const button of exampleMessages) button.disabled = true;
+    try { await send(example.textContent.trim()); }
+    finally { for (const button of exampleMessages) button.disabled = false; }
+  };
+}
+textEl.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
+});
+textEl.addEventListener('input', () => {
+  textEl.style.height = 'auto';
+  textEl.style.height = Math.min(textEl.scrollHeight, 120) + 'px';
+});
+document.getElementById('attach').onclick = () => fileEl.click();
+fileEl.onchange = () => setImage(fileEl.files[0]);
+document.getElementById('clearImg').onclick = clearImage;
+document.getElementById('reset').onclick = () => {
+  cancelFollowupTimer();
+  testId = makeTestId(); sessionStorage.setItem('bagbot_test_id', testId);
+  testOrderId = null; sessionStorage.removeItem('bagbot_test_order_id');
+  lastOrderNotice = '';
+  history = []; stage = null; retryRow = null; clearImage();
+  approvalShortcut.hidden = true;
+  clearApprovalHighlight();
+  approveDemo.disabled = true;
+  approvalStatus.textContent = '';
+  log.replaceChildren();
+};
+
+setInterval(() => { if (history.length || testOrderId) refreshOrderStatus(); }, 3000);
+
+// ჩასმა (Ctrl+V)
+document.addEventListener('paste', e => {
+  for (const item of e.clipboardData.items) {
+    if (item.type.startsWith('image/')) { setImage(item.getAsFile()); break; }
+  }
+});
+// drag and drop
+let dragDepth = 0;
+window.addEventListener('dragenter', e => { e.preventDefault(); dragDepth++; dropEl.style.display = 'flex'; });
+window.addEventListener('dragleave', e => { e.preventDefault(); if (--dragDepth <= 0) { dragDepth = 0; dropEl.style.display = 'none'; } });
+window.addEventListener('dragover', e => e.preventDefault());
+window.addEventListener('drop', e => {
+  e.preventDefault(); dragDepth = 0; dropEl.style.display = 'none';
+  const f = e.dataTransfer.files[0]; if (f) setImage(f);
+});
+</script>
+</body>
+</html>

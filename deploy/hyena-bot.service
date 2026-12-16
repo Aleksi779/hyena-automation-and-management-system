@@ -1,0 +1,28 @@
+[Unit]
+Description=Hyena Messenger and order dashboard
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=hyenabot
+Group=hyenabot
+WorkingDirectory=/opt/hyena-bot/current
+Environment=BOT_DATA_DIR=/var/lib/hyena-bot
+Environment=PLAYWRIGHT_BROWSERS_PATH=/opt/hyena-bot/browsers
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=PYTHONUNBUFFERED=1
+Environment=TZ=Asia/Tbilisi
+ExecStart=/opt/hyena-bot/current/venv/bin/python -m uvicorn main:app --host 127.0.0.1 --port 8000 --workers 1 --no-proxy-headers --no-access-log
+Restart=always
+RestartSec=4
+TimeoutStopSec=45
+UMask=0077
+StateDirectory=hyena-bot
+StateDirectoryMode=0700
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

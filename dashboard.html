@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hyena · მართვის პანელი</title>
+<style>
+  .catalog-guide {
+    margin: 0 0 16px;
+    padding: 16px 18px;
+    border: 1px solid #bad8ca;
+    border-left: 4px solid #1d5448;
+    background: #ecf6f0;
+    color: #173c34;
+  }
+  .catalog-guide h4 { margin: 0 0 8px; font-size: 16px; }
+  .catalog-guide p { margin: 6px 0 0; line-height: 1.55; }
+  .catalog-guide .subline { color: #45635a; }
+  :root{--ink:#182321;--muted:#72807d;--paper:#f6f7f3;--white:#fff;--line:#e7ebe6;--green:#1d5448;--green2:#e6f2ed;--gold:#ddaa55;--goldbg:#fff6e7;--red:#a84242;--redbg:#fff0ed;--shadow:0 12px 35px rgba(31,52,44,.08);--radius:18px}
+  *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.45 Inter,"Segoe UI",Arial,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}a{color:inherit}
+  .layout{min-height:100vh;display:grid;grid-template-columns:248px minmax(0,1fr)}
+  aside{background:#173c34;color:#eff7f1;padding:26px 16px;display:flex;flex-direction:column;gap:24px}
+  .brand{padding:4px 10px 14px}.brand-mark{width:42px;height:42px;border-radius:14px;background:#d9a857;color:#173c34;display:grid;place-items:center;font-size:21px;font-weight:800;margin-bottom:15px}.brand h1{font-size:17px;line-height:1.2;margin:0}.brand p{margin:6px 0 0;color:#b8d0c8;font-size:12px}
+  nav{display:grid;gap:7px}.nav-btn{border:0;color:#c7d9d3;background:transparent;text-align:left;border-radius:12px;padding:12px 13px;display:flex;align-items:center;gap:12px;font-weight:600}.nav-btn:hover{background:#255247;color:white}.nav-btn.active{background:#f2f6ef;color:#173c34}.nav-ico{width:21px;text-align:center;font-size:17px}
+  .side-note{margin-top:auto;padding:14px 12px;border:1px solid #396056;border-radius:14px;color:#c7d9d3;font-size:12px}.side-note strong{display:block;color:white;margin-bottom:4px}
+  main{min-width:0;padding:30px clamp(18px,3vw,46px) 55px}.topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:27px}.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);font-weight:700}.topbar h2{margin:4px 0 0;font-size:27px;letter-spacing:-.035em}.top-actions{display:flex;align-items:center;gap:10px}.local-pill{background:#e6f2ed;color:var(--green);padding:8px 11px;border-radius:100px;font-size:12px;font-weight:700}.refresh{background:white;border:1px solid var(--line);border-radius:11px;padding:9px 12px;color:var(--ink);font-weight:650}
+  .page{display:none}.page.active{display:block}.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:23px 0 14px}.section-head h3{font-size:17px;margin:0}.section-head p{margin:4px 0 0;color:var(--muted);font-size:12px}.btn{border:0;border-radius:11px;padding:10px 14px;font-weight:700;background:var(--green);color:white;box-shadow:0 4px 12px rgba(29,84,72,.15)}.btn:hover{background:#16463b}.btn.secondary{background:white;color:var(--ink);border:1px solid var(--line);box-shadow:none}.btn.gold{background:#dba750;color:#2a2419}.btn.danger{background:var(--redbg);color:var(--red);box-shadow:none}.btn.small{padding:7px 10px;font-size:12px;border-radius:9px}.btn:disabled{opacity:.55;cursor:wait}
+  .grid{display:grid;gap:14px}.stats{grid-template-columns:repeat(4,minmax(0,1fr))}.card{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}.stat-label{font-size:12px;color:var(--muted);font-weight:600}.stat-value{font-size:26px;font-weight:780;letter-spacing:-.04em;margin:9px 0 4px}.stat-foot{font-size:11px;color:var(--muted)}.stat-icon{float:right;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--green2);font-size:17px}.stat-icon.gold{background:var(--goldbg)}.stat-icon.red{background:var(--redbg)}
+  .two-col{grid-template-columns:minmax(0,1.35fr) minmax(280px,.85fr);align-items:start;margin-top:20px}.due-card{border-color:#f0dfbd;background:linear-gradient(135deg,#fffdf8,#fff8e9)}.due-title{display:flex;justify-content:space-between;align-items:center;gap:10px}.due-title h3{margin:0;font-size:16px}.due-total{font-size:12px;font-weight:800;color:#876026;background:#ffedcc;border-radius:30px;padding:6px 10px}.due-list{display:grid;gap:9px;margin-top:13px}.due-row{background:#fff;border:1px solid #f1e8d7;padding:11px 12px;border-radius:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}.due-row strong{display:block;font-size:13px}.due-row small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.empty{padding:30px;text-align:center;color:var(--muted);background:white;border:1px dashed #d5ddd7;border-radius:16px}.mini-summary{display:grid;gap:10px}.mini-line{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.mini-line:last-child{border:0}.mini-line span{color:var(--muted)}.mini-line strong{font-variant-numeric:tabular-nums}.hintbox{padding:12px 14px;border-radius:12px;background:#eef4ef;color:#48635b;font-size:12px;margin-top:13px}
+  .toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 15px;flex-wrap:wrap}.search{position:relative;min-width:min(320px,100%);flex:1;max-width:430px}.search input{width:100%;border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:white;outline:none}.search input:focus,input:focus,select:focus,textarea:focus{border-color:#76a596;box-shadow:0 0 0 3px rgba(29,84,72,.08)}.filter{border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:#fff;color:var(--ink)}
+  .inventory-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.item-card{overflow:hidden;padding:0}.item-photo{width:100%;height:190px;object-fit:cover;background:#edf0eb;display:block}.photo-empty{height:190px;background:linear-gradient(135deg,#e7ede7,#f6f3e9);display:grid;place-items:center;color:#72807d;font-size:13px}.item-content{padding:15px}.item-title{display:flex;justify-content:space-between;gap:9px;align-items:flex-start}.item-title h3{margin:0;font-size:15px;line-height:1.25}.muted{color:var(--muted)}.subline{font-size:12px;color:var(--muted);margin-top:4px}.badge{display:inline-flex;align-items:center;gap:5px;padding:5px 8px;border-radius:100px;font-size:10px;font-weight:800;white-space:nowrap;background:#edf1ed;color:#56645f}.badge.green{background:var(--green2);color:var(--green)}.badge.gold{background:var(--goldbg);color:#89652a}.badge.red{background:var(--redbg);color:var(--red)}.facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}.fact{background:#f7f8f5;border-radius:10px;padding:9px}.fact small{display:block;color:var(--muted);font-size:10px}.fact strong{display:block;margin-top:3px;font-size:13px}.item-actions{display:flex;gap:7px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:12px}.private-link{font-size:11px;color:var(--green);text-decoration:none;word-break:break-all}.inventory-clickable{cursor:pointer;transition:border-color .15s,transform .15s}.inventory-clickable:hover{border-color:#93b4a5;transform:translateY(-2px)}.btn.photo-unreplaced{background:#238451;color:white}.payment-neutral{color:#64756f;font-weight:700}.detail-photo{width:100%;max-height:300px;object-fit:cover;border-radius:14px;background:#edf0eb}.detail-section{display:grid;gap:10px}.link-button{border:0;background:transparent;color:var(--green);padding:0;font-weight:750;text-align:left;text-decoration:underline;text-underline-offset:2px}
+  .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:15px;background:white;box-shadow:var(--shadow)}table{width:100%;border-collapse:collapse;min-width:850px}th,td{text-align:left;padding:12px 13px;border-bottom:1px solid #eef0ec;vertical-align:top}th{background:#f8f9f6;color:#66736e;font-size:10px;text-transform:uppercase;letter-spacing:.08em;white-space:nowrap}td{font-size:12px}tr:last-child td{border-bottom:0}.customer-name{font-weight:750;font-size:13px}.customer-detail{color:var(--muted);margin-top:3px;max-width:230px}.actions{display:flex;gap:6px;flex-wrap:wrap}.num{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}.paid{color:var(--green);font-weight:800}.unpaid{color:var(--red);font-weight:800}
+  .date-filter{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.date-filter input{border:1px solid var(--line);border-radius:9px;padding:8px 9px;background:white;color:var(--ink)}.btn.period-active{background:#dba750;color:#2a2419}.check-field{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:9px 10px}.check-field input{width:auto!important}.check-field span{font-size:12px;font-weight:700}.finance-grid{grid-template-columns:repeat(4,minmax(0,1fr));margin:15px 0}.finance-split{grid-template-columns:1fr 1fr;margin-top:16px}.breakdown{display:grid;gap:11px;margin-top:14px}.breakdown-row{display:grid;grid-template-columns:minmax(120px,1fr) minmax(100px,1.8fr) auto;gap:10px;align-items:center;font-size:12px}.bar{height:7px;border-radius:10px;background:#edf0ec;overflow:hidden}.bar i{height:100%;display:block;background:#d8a34b;border-radius:10px}.note{font-size:11px;color:var(--muted);line-height:1.5;margin-top:14px}
+  .modal-backdrop{position:fixed;inset:0;background:rgba(14,30,26,.48);display:none;align-items:center;justify-content:center;padding:18px;z-index:10}.modal-backdrop.open{display:flex}.modal{width:min(840px,100%);max-height:92vh;overflow:auto;background:white;border-radius:20px;padding:22px;box-shadow:0 25px 70px rgba(0,0,0,.24)}.modal.small-modal{width:min(600px,100%)}.modal-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px}.modal-head h3{margin:0;font-size:19px}.modal-head p{margin:5px 0 0;color:var(--muted);font-size:12px}.close{border:0;background:#f1f3ef;border-radius:10px;width:34px;height:34px;font-size:18px;color:#54615c}.form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.field{display:grid;gap:5px}.field.wide{grid-column:span 2}.field.full{grid-column:1/-1}.field label{font-size:11px;font-weight:750;color:#55625c}.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:white;padding:9px 10px;outline:none;color:var(--ink)}.field textarea{min-height:73px;resize:vertical}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;border-top:1px solid var(--line);padding-top:15px}.file-preview{display:flex;align-items:center;gap:11px;color:var(--muted);font-size:11px}.file-preview img{width:62px;height:62px;object-fit:cover;border-radius:10px;background:#eef0eb}.toast{position:fixed;right:20px;bottom:20px;z-index:20;background:#173c34;color:white;padding:12px 16px;border-radius:12px;box-shadow:var(--shadow);max-width:min(420px,calc(100vw - 40px));opacity:0;transform:translateY(8px);pointer-events:none;transition:.2s}.toast.show{opacity:1;transform:translateY(0)}.toast.error{background:#973f3f}
+  @media(max-width:1100px){.inventory-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stats,.finance-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:760px){.layout{grid-template-columns:1fr}aside{position:sticky;top:0;z-index:5;padding:10px 12px;display:block}.brand{display:none}nav{display:flex;overflow:auto;gap:6px}.nav-btn{white-space:nowrap;padding:9px 11px;font-size:12px}.nav-ico{font-size:14px;width:auto}.side-note{display:none}main{padding:18px 14px 40px}.topbar h2{font-size:23px}.local-pill{display:none}.topbar{margin-bottom:18px}.two-col,.finance-split{grid-template-columns:1fr}.inventory-grid{grid-template-columns:1fr}.form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.field.full{grid-column:1/-1}.stats,.finance-grid{gap:9px}.card{padding:14px}.stat-value{font-size:21px}.section-head{align-items:flex-start}.date-filter{width:100%}.date-filter input{flex:1;min-width:130px}}
+</style>
+<style>
+  .item-photo,.photo-empty{height:auto;aspect-ratio:4/3}
+  .detail-photo{height:auto;aspect-ratio:4/3;max-height:none}
+  .due-pager{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:12px;color:var(--muted);font-size:12px}
+  .due-pager button{min-width:34px;padding:6px 9px}
+  .due-pager select{border:1px solid var(--line);border-radius:9px;background:white;padding:7px 8px;color:var(--ink)}
+  .payment-pill{display:inline-flex;align-items:center;padding:5px 9px;border-radius:999px;font-size:11px;font-weight:800;white-space:nowrap}
+  .payment-paid{background:#dff2e6;color:#17643a}
+  .payment-due{background:#ffe2df;color:#a02c2c}
+  .payment-neutral-pill{background:#f0f2ef;color:#596860}
+  .delivery-status-cell{display:grid;gap:6px;min-width:170px}
+  .delivery-select{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:white;color:var(--ink);font-size:11px}
+  .delivery-select.pending{border-color:#d9dfdc;background:#f2f4f2}
+  .delivery-select.shipped{border-color:#f0d79e;background:#fff4d8;color:#805e1e}
+  .delivery-select.delivered{border-color:#add7bd;background:#e5f4ea;color:#17643a}
+  .delivery-select:disabled{opacity:.6}
+  .delivery-icon-picker{display:flex;align-items:center;gap:6px}
+  .delivery-icon{width:38px;height:36px;border:1px solid var(--line);border-radius:10px;background:white;font-size:18px;line-height:1;opacity:.58;transition:transform .12s,opacity .12s,border-color .12s,background .12s}
+  .delivery-icon:hover{transform:translateY(-1px);opacity:1}
+  .delivery-icon.selected.pending{background:#ffe8e6;border-color:#e7a19a;opacity:1}
+  .delivery-icon.selected.shipped{background:#fff4d8;border-color:#e2bf71;opacity:1}
+  .delivery-icon.selected.delivered{background:#e5f4ea;border-color:#add7bd;opacity:1}
+  .delivery-icon:disabled{opacity:.45;cursor:wait}
+  .order-state-confirmed{background:var(--green2);color:var(--green)}
+  .order-state-unconfirmed{background:var(--goldbg);color:#89652a}
+  .bag-picker{position:relative}
+  .bag-picker input[type=search]{width:100%;border:1px solid var(--line);border-radius:10px;background:white;padding:9px 10px;outline:none;color:var(--ink)}
+  .bag-picker-options{display:none;position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:12;max-height:230px;overflow:auto;border:1px solid var(--line);border-radius:11px;background:white;box-shadow:var(--shadow)}
+  .bag-picker-options.open{display:block}
+  .bag-option{display:block;width:100%;border:0;border-bottom:1px solid #eef0ec;background:white;padding:10px 12px;text-align:left;color:var(--ink)}
+  .bag-option:hover,.bag-option:focus{background:#eef5f0;outline:none}
+  .bag-option strong,.bag-option small{display:block}
+  .bag-option small{margin-top:3px;color:var(--muted);font-size:11px}
+  .bag-picker-hint{color:var(--muted);font-size:11px;margin-top:5px}
+  .expense-stack{display:grid;gap:16px;align-content:start}.expense-card h3{margin:0;font-size:15px}.expense-card .section-head{margin:0 0 12px!important}
+  .crop-modal{width:min(720px,100%)}
+  .crop-viewport{position:relative;width:min(100%,640px);aspect-ratio:4/3;margin:0 auto;overflow:hidden;border-radius:14px;background:#fff;cursor:grab;touch-action:none;user-select:none;outline:2px solid transparent;outline-offset:2px}
+  .crop-viewport:focus{outline-color:#76a596}
+  .crop-viewport.dragging{cursor:grabbing}
+  .crop-viewport img{position:absolute;max-width:none;max-height:none;pointer-events:none;user-select:none;will-change:left,top,width,height}
+  .crop-grid{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to right,transparent 33.2%,rgba(32,40,36,.35) 33.33%,transparent 33.5%,transparent 66.5%,rgba(32,40,36,.35) 66.67%,transparent 66.8%),linear-gradient(to bottom,transparent 33.2%,rgba(32,40,36,.35) 33.33%,transparent 33.5%,transparent 66.5%,rgba(32,40,36,.35) 66.67%,transparent 66.8%);opacity:.68}
+  .crop-instructions{text-align:center;color:var(--muted);font-size:12px;line-height:1.55;margin:10px auto 16px;max-width:620px}
+  .crop-controls{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:10px}
+  .crop-controls label{font-size:12px;font-weight:700;color:var(--muted)}
+  .crop-controls input{flex:1;accent-color:var(--green)}
+  .crop-controls output{min-width:48px;text-align:right;color:var(--muted);font-size:12px}
+  .crop-zoom-btn{width:34px;height:34px;flex:0 0 auto;border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink);font-size:18px;line-height:1}
+  .crop-zoom-btn:hover{background:#eef5f0;border-color:#bfd2c8}
+  @media(max-width:760px){.crop-modal{padding:16px}.crop-controls{gap:8px}.due-pager{justify-content:center;flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside>
+    <div class="brand"><div class="brand-mark">H</div><h1>Hyena</h1><p>მარაგი · შეკვეთები · ფინანსები</p></div>
+    <nav>
+      <button class="nav-btn active" data-page="overview"><span class="nav-ico">◫</span>მთავარი</button>
+      <button class="nav-btn" data-page="inventory"><span class="nav-ico">▤</span>მარაგი</button>
+      <button class="nav-btn" data-page="catalog"><span class="nav-ico">✦</span>AI კატალოგი</button>
+      <button class="nav-btn" data-page="orders"><span class="nav-ico">▣</span>ორდერები</button>
+      <button class="nav-btn" data-page="finance"><span class="nav-ico">₾</span>ფინანსები</button>
+    </nav>
+    <div class="side-note"><strong>Hyena · მართვის პანელი</strong>აქ მართავ პროდუქციას, მარაგს, შეკვეთებსა და ფინანსებს.</div>
+  </aside>
+  <main>
+    <header class="topbar"><div><div class="eyebrow">Hyena · მართვის პანელი</div><h2 id="pageTitle">მთავარი</h2></div><div class="top-actions"><button class="refresh" id="refreshBtn">↻ განახლება</button></div></header>
+
+    <section class="page active" id="page-overview">
+      <div class="grid stats" id="overviewStats"></div>
+      <div class="grid two-col">
+        <div class="card due-card"><div class="due-title"><h3>გადასახდელი შეკვეთები</h3><span class="due-total" id="dueTotal">₾0</span></div><div class="subline">კურიერთან გაგზავნილი, კლიენტის მიერ ჯერ გადაუხდელი შეკვეთები.</div><div class="due-list" id="dueList"></div><div class="due-pager"><button class="btn secondary small" id="duePrev" aria-label="წინა გვერდი">‹</button><span id="duePageLabel">1 / 1</span><button class="btn secondary small" id="dueNext" aria-label="შემდეგი გვერდი">›</button><select id="duePageSize" aria-label="შეკვეთების გვერდის ზომა"><option value="5">5</option><option value="10">10</option><option value="20">20</option><option value="all">ყველა</option></select></div></div>
+        <div class="card"><div class="section-head" style="margin:0 0 8px"><div><h3>ფინანსები · სულ</h3><p>სრული პერიოდი · შემოსავალი მხოლოდ გადახდის დადასტურების შემდეგ</p></div></div><div class="mini-summary" id="monthSummary"></div><div class="hintbox">საქონლის შეძენის ფასი და რეკლამის/სხვა ხარჯები ცალ-ცალკე ჩანს, რომ მარაგის ღირებულება მოგებაში ორჯერ არ ჩამოიჭრას.</div></div>
+      </div>
+    </section>
+
+    <section class="page" id="page-inventory">
+      <div class="section-head"><div><h3>ჩანთების სრული მარაგი</h3><p>ფოტო AI კატალოგშიც აისახება; თვითღირებულება, მომწოდებლის ბმული და პირადი შენიშვნა აქ რჩება.</p></div><button class="btn" id="addInventory">＋ ჩანთის დამატება</button></div>
+      <div class="toolbar"><div class="search"><input id="inventorySearch" placeholder="ძებნა სახელით, მოდელით ან ფერით..."></div><select class="filter" id="inventoryFilter"><option value="all">ყველა სტატუსი</option><option value="in_transit">გზაშია</option><option value="arrived">ჩამოსულია</option><option value="archived">არქივი</option></select></div>
+      <div class="grid inventory-grid" id="inventoryGrid"></div>
+    </section>
+
+    <section class="page" id="page-catalog">
+      <div class="section-head"><div><h3>AI / სარეკლამო კატალოგი</h3></div></div>
+      <aside class="card catalog-guide" aria-label="AI კატალოგის დანიშნულება">
+        <h4>Facebook-ის რეკლამის ფოტოები და პროდუქტის ინფორმაცია</h4>
+        <p>ატვირთე ზუსტად ის ფოტო, რომელიც Facebook-ის სარეკლამო პოსტში დევს. ასე ბოტი სწორ პროდუქტს ამოიცნობს და კლიენტს საუბარში იმავე ფოტოს გაუგზავნის.</p>
+        <p><strong>რას ხედავს AI</strong> — კლიენტისთვის განკუთვნილ აღწერას, გასაყიდ ფასს, ფოტოებსა და ხელმისაწვდომობას. შესყიდვის ფასი, შეფუთვის ხარჯები და სხვა შიდა მონაცემები მხოლოდ მფლობელის პანელშია და AI მათზე წვდომას ვერ იღებს.</p>
+        <p class="subline">მწვანე ფოტოს ღილაკი ნიშნავს, რომ საწყისი ფოტო ჯერ არ შეგიცვლია.</p>
+      </aside>
+      <div class="toolbar"><div class="search"><input id="catalogSearch" placeholder="ძებნა კატალოგში..."></div></div>
+      <div class="grid inventory-grid" id="catalogGrid"></div>
+    </section>
+
+    <section class="page" id="page-orders">
+      <div class="section-head"><div><h3>ყველა შეკვეთა</h3><p>გადახდილის მონიშვნა ავტომატურად აისახება ფინანსებში. თანხის ველი აჩვენებს შეკვეთის ჯამს.</p></div><button class="btn" id="addManualOrder">＋ ხელით ორდერის დამატება</button></div>
+      <div class="toolbar"><div class="search"><input id="orderSearch" placeholder="კლიენტი, ტელეფონი, ჩანთა ან შეკვეთის ნომერი..."></div><select class="filter" id="orderFilter"><option value="all">ყველა</option><option value="due">კურიერთან გადასახდელი</option><option value="paid">გადახდილი</option><option value="draft">მოლოდინში</option></select></div>
+      <div class="table-wrap"><table><thead><tr><th>შეკვეთა / თარიღი</th><th>კლიენტი</th><th>ჩანთა</th><th>მისამართი</th><th>გადახდის მეთოდი</th><th>ჯამი / გადახდა</th><th>ორდერი</th><th>მიწოდების სტატუსი</th><th>დეტალები</th></tr></thead><tbody id="ordersBody"></tbody></table></div>
+      <div class="note">„გადახდილია“ ველი მხოლოდ შენს დადასტურებას ასახავს; Messenger-ის ავტომოპასუხე და AI ამ დაფის პირად ფინანსურ ველებს არ კითხულობს.</div>
+    </section>
+
+    <section class="page" id="page-finance">
+      <div class="section-head"><div><h3>ფინანსური სურათი</h3><p id="financePeriodLabel">ყველა დრო · გადახდილი შემოსავალი, საქონლის თვითღირებულება და ხარჯები.</p></div><div class="date-filter"><button class="btn small" id="financeAll">ყველა დრო</button><input type="month" id="financeMonth" aria-label="ფინანსების თვე"><button class="btn secondary small" id="applyFinance">თვის ჩვენება</button></div></div>
+      <div class="grid finance-grid" id="financeStats"></div>
+      <div class="grid finance-split">
+        <div class="card"><h3 style="margin:0;font-size:15px">ხარჯების დაყოფა</h3><div class="breakdown" id="expenseBreakdown"></div><div class="mini-line"><span>ჩანთების შესყიდვის ფულადი ხარჯი</span><strong id="purchaseCost">₾0</strong></div><div class="mini-line"><span>მთლიანი ფულადი ხარჯი</span><strong id="cashCosts">₾0</strong></div><p class="note">მარაგის შესყიდვის ხარჯი ნაჩვენებია ფულადი ხარჯის სახით. მოგებაში თვითღირებულება ჩამოიჭრება მხოლოდ იმ გადახდილ შეკვეთებზე, რომლებსაც შეძენის თვითღირებულების snapshot აქვთ.</p></div>
+        <div class="expense-stack">
+          <div class="card expense-card"><div class="section-head"><div><h3>რეკლამის ხარჯები</h3><p>აქ დაამატე მხოლოდ სარეკლამო ხარჯები.</p></div><button class="btn small" id="addAdExpense">＋ რეკლამის ხარჯი</button></div><div class="table-wrap" style="box-shadow:none"><table style="min-width:590px"><thead><tr><th>თარიღი</th><th>კატეგორია / აღწერა</th><th>თანხა</th><th></th></tr></thead><tbody id="adExpensesBody"></tbody></table></div></div>
+          <div class="card expense-card"><div class="section-head"><div><h3>სხვა ხარჯები</h3><p>კურიერი, შეფუთვა, ქირა და სხვა ზოგადი ხარჯები.</p></div><button class="btn small" id="addGeneralExpense">＋ სხვა ხარჯი</button></div><div class="table-wrap" style="box-shadow:none"><table style="min-width:590px"><thead><tr><th>თარიღი</th><th>კატეგორია / აღწერა</th><th>თანხა</th><th></th></tr></thead><tbody id="generalExpensesBody"></tbody></table></div></div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:16px"><div class="section-head" style="margin:0 0 8px"><div><h3>შემოსავალი</h3><p>ორდერები, რომლებზეც გადახდა დადასტურებულია</p></div><button class="btn secondary small" id="goOrders">ორდერებში ნახვა</button></div><div class="mini-summary" id="financeDetails"></div></div>
+    </section>
+  </main>
+</div>
+
+<div class="modal-backdrop" id="inventoryModal"><div class="modal"><div class="modal-head"><div><h3 id="inventoryModalTitle">ჩანთის დამატება</h3><p>ფოტო AI კატალოგშიც აისახება; თვითღირებულება და მომწოდებლის მონაცემები კერძო დარჩება.</p></div><button class="close" data-close="inventoryModal">×</button></div>
+  <form id="inventoryForm"><input type="hidden" name="id"><div class="form-grid">
+    <div class="field"><label>ჩანთის სახელი *</label><input name="name" required maxlength="180"></div><div class="field"><label>ბრენდი</label><input name="brand" maxlength="100"></div><div class="field"><label>მოდელი / SKU</label><input name="model" maxlength="140"></div>
+    <div class="field"><label>SKU / შიდა კოდი</label><input name="sku" maxlength="100"></div><div class="field"><label>ფერი</label><input name="color" maxlength="100"></div><div class="field"><label>მასალა</label><input name="material" maxlength="140"></div>
+    <div class="field"><label>ზომა / ზომის სახელი</label><input name="size" maxlength="100" placeholder="მაგ. საშუალო"></div><div class="field"><label>ზომები</label><input name="dimensions" maxlength="140" placeholder="მაგ. 25 × 18 × 9 სმ"></div><div class="field"><label>წონა (გრამი)</label><input name="weight_grams" type="number" min="0" step="0.01"></div>
+    <div class="field"><label>გასაყიდი ფასი (₾) *</label><input name="price" type="number" min="0" step="0.01" required></div><div class="field"><label>შესყიდვის ღირებულება / ცალი (₾) *</label><input name="purchase_cost" type="number" min="0" step="0.01" required></div><div class="field"><label>ტრანსპორტირება / ცალი (₾)</label><input name="shipping_cost" type="number" min="0" step="0.01" value="0"></div>
+    <div class="field"><label>მოსაკრებელი / განბაჟება / ცალი (₾)</label><input name="customs_cost" type="number" min="0" step="0.01" value="0"></div><div class="field"><label>სხვა თვითღირებულება / ცალი (₾)</label><input name="other_unit_cost" type="number" min="0" step="0.01" value="0"></div><div class="field"><label>რაოდენობა</label><input name="quantity" type="number" min="1" step="1" value="1" required></div>
+    <div class="field"><label>შესყიდვის თარიღი</label><input name="purchase_date" type="date"></div><div class="field" id="arrivalField"><label>ჩამოსვლის სტატუსი</label><select name="arrival_status"><option value="in_transit">გზაშია</option><option value="arrived">ჩამოსულია</option></select></div><div class="field"><label>მომწოდებლის / პროდუქტის ბმული</label><input name="product_url" type="url" placeholder="https://..."></div>
+    <div class="field full"><label>აღწერა (AI კატალოგშიც გამოჩნდება)</label><textarea name="description" maxlength="1500"></textarea></div><div class="field full"><label>პირადი შენიშვნა — AI კატალოგში არ გადავა</label><textarea name="private_notes" maxlength="3000"></textarea></div>
+    <div class="field full"><label>ჩანთის საწყისი ფოტო</label><input id="inventoryImage" type="file" accept="image/jpeg,image/png,image/webp"><div class="file-preview" id="inventoryPreview"></div></div>
+  </div><div class="modal-actions"><button type="button" class="btn secondary" data-close="inventoryModal">გაუქმება</button><button class="btn" id="saveInventory">შენახვა და AI კატალოგში დამატება</button></div></form>
+</div></div>
+
+<div class="modal-backdrop" id="expenseModal"><div class="modal small-modal"><div class="modal-head"><div><h3 id="expenseModalTitle">ხარჯის დამატება</h3><p>რეკლამის ან სხვა ხარჯი აისახება ფინანსურ შეჯამებაში.</p></div><button class="close" data-close="expenseModal">×</button></div>
+  <form id="expenseForm"><input type="hidden" name="id"><div class="form-grid">
+    <div class="field"><label>თარიღი</label><input type="date" name="expense_date" required></div><div class="field" id="expenseCategoryField"><label>კატეგორია</label><select name="category"><option>სხვა</option><option>კურიერი</option><option>ტრანსპორტირება</option><option>შეფუთვა</option><option>ხელფასი</option><option>ქირა</option><option>კომუნალური</option><option>რეკლამა</option></select></div><div class="field"><label>თანხა (₾) *</label><input type="number" name="amount" min="0.01" step="0.01" required></div>
+    <div class="field full"><label>კონკრეტულად რისი ხარჯია? *</label><input name="description" maxlength="300" required placeholder="მაგ. Instagram-ის რეკლამა ნოემბერში"></div><div class="field"><label>მიმღები / კომპანია</label><input name="vendor" maxlength="180"></div><div class="field"><label>შენიშვნა</label><input name="notes" maxlength="1500"></div>
+  </div><div class="modal-actions"><button type="button" class="btn secondary" data-close="expenseModal">გაუქმება</button><button class="btn">შენახვა</button></div></form>
+</div></div>
+<div class="modal-backdrop" id="orderModal"><div class="modal small-modal"><div class="modal-head"><div><h3>შეკვეთის დეტალები</h3><p id="orderModalSubtitle"></p></div><button class="close" data-close="orderModal">×</button></div><div class="mini-summary" id="orderDetails"></div><div class="modal-actions" id="orderModalActions"></div></div></div>
+<div class="modal-backdrop" id="bagDetailsModal"><div class="modal small-modal"><div class="modal-head"><div><h3 id="bagDetailsTitle">ჩანთის დეტალები</h3><p>ჩანთის სრული ინფორმაცია</p></div><button class="close" data-close="bagDetailsModal">×</button></div><div class="detail-section" id="bagDetailsBody"></div><div class="modal-actions"><button class="btn secondary" data-close="bagDetailsModal">დახურვა</button><button class="btn" id="editBagFromDetails" style="display:none">რედაქტირება</button></div></div></div>
+<div class="modal-backdrop" id="manualOrderModal"><div class="modal"><div class="modal-head"><div><h3>ხელით ორდერის დამატება</h3><p>ორდერი ჩაიწერება დადასტურებულად და არჩეული ჩანთის მარაგი ერთით შემცირდება.</p></div><button class="close" data-close="manualOrderModal">×</button></div>
+  <form id="manualOrderForm"><div class="form-grid">
+    <div class="field full"><label for="manualOrderBagSearch">ჩანთა *</label><div class="bag-picker"><input id="manualOrderBag" name="bag_id" type="hidden"><input id="manualOrderBagSearch" type="search" autocomplete="off" placeholder="ჩაწერე ჩანთის სახელი..." aria-controls="manualOrderBagOptions" aria-expanded="false"><div class="bag-picker-options" id="manualOrderBagOptions" role="listbox"></div><div class="bag-picker-hint" id="manualBagHint">აირჩიე ჩანთა სიიდან ან აკრიფე სახელი საძიებლად.</div></div></div>
+    <div class="field"><label>კლიენტის სახელი *</label><input name="client_name" maxlength="180" required></div><div class="field"><label>ტელეფონი *</label><input name="phone" maxlength="80" required></div>
+    <div class="field full"><label>მისამართი *</label><input name="address" maxlength="500" required></div>
+    <div class="field"><label>ჩანთის ფასი (₾) *</label><input name="item_price" id="manualItemPrice" type="number" min="0" step="0.01" required></div><div class="field"><label>მიწოდების ფასი (₾)</label><input name="delivery_fee" id="manualDeliveryFee" type="number" min="0" step="0.01" value="0"></div>
+    <div class="field"><label>გადახდის მეთოდი</label><select name="payment_method"><option value="courier">კურიერთან</option><option value="transfer">ანგარიშზე ჩარიცხვა</option></select></div><label class="field check-field"><input name="is_paid" id="manualOrderPaid" type="checkbox"><span>კლიენტმა უკვე გადაიხადა</span></label>
+    <div class="field full mini-line"><span>ორდერის სრული ჯამი</span><strong id="manualOrderTotal">₾0.00</strong></div>
+  </div><div class="modal-actions"><button type="button" class="btn secondary" data-close="manualOrderModal">გაუქმება</button><button class="btn" id="saveManualOrder">ორდერის შენახვა</button></div></form>
+</div></div>
+<div class="modal-backdrop" id="photoEditorModal"><div class="modal crop-modal"><div class="modal-head"><div><h3>ფოტოს ჩამოჭრა</h3><p>გადაადგილე ფოტოს კადრი, ზუსტად მოარგე ზომა და ნახე, როგორ გამოჩნდება ჩანთის ბარათზე.</p></div><button class="close" id="cancelPhotoCropTop" aria-label="დახურვა">×</button></div><div class="crop-viewport" id="photoCropViewport" tabindex="0" role="img" aria-label="ფოტოს ჩამოჭრის კადრი; გადაადგილება შესაძლებელია ისრებით"><img id="photoCropImage" alt="ფოტოს ჩამოჭრის გადახედვა"><div class="crop-grid" aria-hidden="true"></div></div><p class="crop-instructions">გადაათრიე ფოტო კადრში. მაუსის ბორბლით ან თითების გაშლით შეგიძლია მისი გადიდება და დაპატარავება; ისრებით კი ზუსტად გადაადგილება. 4:3 ჩარჩო შენახულ ფოტოს ემთხვევა.</p><div class="crop-controls"><label>ზომა</label><button type="button" class="crop-zoom-btn" id="photoZoomOut" aria-label="დაპატარავება">−</button><input id="photoCropZoom" type="range" min="0.5" max="5" step="0.01" value="1" aria-label="ფოტოს ზომა"><button type="button" class="crop-zoom-btn" id="photoZoomIn" aria-label="გადიდება">＋</button><output id="photoCropZoomValue">1.00×</output></div><div class="modal-actions"><button type="button" class="btn secondary" id="resetPhotoCrop">საწყისი ზომა</button><button type="button" class="btn secondary" id="cancelPhotoCrop">გაუქმება</button><button type="button" class="btn" id="applyPhotoCrop">ჩამოჭრის გამოყენება</button></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const state={page:'overview',inventory:[],catalog:[],orders:[],expenses:[],overview:null,editingExpense:null,duePage:0,manualBagChoices:[]};
+const PHOTO_CROP_RATIO=4/3;
+const PHOTO_CROP_MIN_ZOOM=0.5;
+const PHOTO_CROP_MAX_ZOOM=5;
+let photoEditorState=null;
+let pendingInventoryPhotoData=null;
+const titles={overview:'მთავარი',inventory:'მარაგი',catalog:'AI კატალოგი',orders:'ორდერები',finance:'ფინანსები'};
+const money=n=>'₾'+new Intl.NumberFormat('ka-GE',{minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(n||0));
+const dateText=s=>{if(!s)return'—';const d=new Date(s);return Number.isNaN(+d)?String(s).slice(0,10):new Intl.DateTimeFormat('ka-GE',{day:'2-digit',month:'short',year:'numeric'}).format(d)};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const percent=(value,base)=>base>0?`${new Intl.NumberFormat('ka-GE',{minimumFractionDigits:1,maximumFractionDigits:1}).format(value/base*100)}%`:'—';
+function toast(text,error=false){const el=document.getElementById('toast');el.textContent=text;el.className='toast show'+(error?' error':'');setTimeout(()=>el.className='toast',3600)}
+/* owner-api-start */
+async function api(path,options={}){const res=await fetch('/dashboard/api'+path,{...options,headers:{...(options.body?{'Content-Type':'application/json'}:{}),...(options.headers||{})}});let data={};try{data=await res.json()}catch{}if(!res.ok)throw new Error(data.detail||('სერვერის შეცდომა: '+res.status));return data}
+/* owner-api-end */
+function setPage(name,syncHash=true){if(!Object.hasOwn(titles,name))name='overview';state.page=name;if(syncHash&&location.hash!==`#${name}`)history.replaceState(null,'',`${location.pathname}${location.search}#${name}`);document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.page===name));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+name));document.getElementById('pageTitle').textContent=titles[name];if(name==='overview')loadOverview();if(name==='inventory')loadInventory();if(name==='catalog')loadCatalog();if(name==='orders')loadOrders();if(name==='finance')loadFinance()}
+document.querySelectorAll('.nav-btn').forEach(b=>b.onclick=()=>setPage(b.dataset.page));
+window.addEventListener('hashchange',()=>setPage(location.hash.slice(1),false));
+document.getElementById('refreshBtn').onclick=()=>refreshCurrent();document.getElementById('goOrders').onclick=()=>setPage('orders');
+async function refreshCurrent(){try{if(state.page==='overview')await loadOverview();if(state.page==='inventory')await loadInventory();if(state.page==='catalog')await loadCatalog();if(state.page==='orders')await loadOrders();if(state.page==='finance')await loadFinance();toast('მონაცემები განახლდა.')}catch(e){toast(e.message,true)}}
+function stat(label,value,foot,icon,cls=''){return `<div class="card"><span class="stat-icon ${cls}">${icon}</span><div class="stat-label">${label}</div><div class="stat-value">${value}</div><div class="stat-foot">${foot||''}</div></div>`}
+function renderDueOrders(){
+  const dueRows=state.orders.filter(o=>o.courier_due);
+  const requestedSize=document.getElementById('duePageSize').value;
+  const pageSize=requestedSize==='all'?Math.max(1,dueRows.length):Number(requestedSize||5);
+  const pageCount=Math.max(1,Math.ceil(dueRows.length/pageSize));
+  state.duePage=Math.min(state.duePage,pageCount-1);
+  const start=state.duePage*pageSize;
+  const visible=dueRows.slice(start,start+pageSize);
+  document.getElementById('duePageLabel').textContent=`${state.duePage+1} / ${pageCount}`;
+  document.getElementById('duePrev').disabled=state.duePage===0;
+  document.getElementById('dueNext').disabled=state.duePage>=pageCount-1;
+  document.getElementById('dueList').innerHTML=visible.length?visible.map(o=>`<div class="due-row"><div><strong>${esc(o.client_name||'კლიენტი')} · ${money(o.amount_due??o.total)}</strong><small>${esc(o.bag_name||'ჩანთა')} · ${esc(o.phone||'ტელეფონი არ არის')} · #${esc(o.id)}</small></div><button class="btn small gold" onclick="markPaid('${esc(o.id)}')">გადახდილია</button></div>`).join(''):'<div class="empty">ამჟამად კურიერთან გადასახდელი შეკვეთა არ არის.</div>';
+}
+document.getElementById('duePrev').onclick=()=>{state.duePage=Math.max(0,state.duePage-1);renderDueOrders()};
+document.getElementById('dueNext').onclick=()=>{state.duePage+=1;renderDueOrders()};
+document.getElementById('duePageSize').onchange=()=>{state.duePage=0;renderDueOrders()};
+async function loadOverview(){const [data,orders]=await Promise.all([api('/overview'),api('/orders')]);state.overview=data;state.orders=orders.items||[];const i=data.inventory||{},f=data.finance||{},due=data.payments_due||{};document.getElementById('overviewStats').innerHTML=[stat('გადახდილი შემოსავალი',money(f.paid_income),'სულ · გადახდის დადასტურების შემდეგ','₾'),stat('წმინდა მოგება',money(f.net_profit),'თვითღირებულება და ხარჯები გამოკლებული','↗'),stat('გადასახდელი თანხა',money(due.amount),`${due.count||0} კურიერთან გადასახდელი შეკვეთა`,'!','gold'),stat('მარაგში ხელმისაწვდომი',`${i.arrived_stock_units||0} ცალი`,`${i.in_transit_units||0} ცალი გზაშია`,'▤')].join('');
+document.getElementById('dueTotal').textContent=money(due.amount);renderDueOrders();
+document.getElementById('monthSummary').innerHTML=`<div class="mini-line"><span>საქონლის გაყიდვა</span><strong>${money(f.product_income)}</strong></div><div class="mini-line"><span>მიწოდების თანხა</span><strong>${money(f.delivery_collected)}</strong></div><div class="mini-line"><span>გაყიდული ჩანთების თვითღირებულება</span><strong>− ${money(f.cogs)}</strong></div><div class="mini-line"><span>რეკლამა და სხვა ხარჯი</span><strong>− ${money(f.operating_expenses)}</strong></div><div class="mini-line"><span>წმინდა მოგება</span><strong>${money(f.net_profit)}</strong></div>`}
+function arrivalBadge(status,deleted){if(deleted)return'<span class="badge">არქივი</span>';return status==='arrived'?'<span class="badge green">● ჩამოსულია</span>':'<span class="badge gold">● გზაშია</span>'}
+function renderInventory(){
+  const q=document.getElementById('inventorySearch').value.trim().toLowerCase();
+  const filter=document.getElementById('inventoryFilter').value;
+  const items=state.inventory.filter(i=>{
+    const hay=[i.name,i.brand,i.model,i.sku,i.color,i.material].join(' ').toLowerCase();
+    return (!q||hay.includes(q))&&(filter==='all'||(filter==='archived'?!!i.deleted_at:i.arrival_status===filter&&!i.deleted_at));
+  });
+  const grid=document.getElementById('inventoryGrid');
+  grid.innerHTML=items.length?items.map(i=>{
+    const photo=i.inventory_photo_url?`<img class="item-photo" src="${esc(i.inventory_photo_url)}" alt="${esc(i.name)}">`:'<div class="photo-empty">პირადი ფოტო ჯერ არ არის</div>';
+    const margin=Number(i.price||0)-Number(i.unit_cost_total||0);
+    return `<article class="card item-card inventory-clickable" data-inventory-id="${esc(i.id)}" title="დააჭირე ჩანთის დეტალების სანახავად">${photo}<div class="item-content">
+      <div class="item-title"><div><h3>${esc(i.name)}</h3><div class="subline">${esc([i.brand,i.model,i.color].filter(Boolean).join(' · ')||'დეტალები შესავსებია')}</div></div>${arrivalBadge(i.arrival_status,i.deleted_at)}</div>
+      <div class="facts">
+        <div class="fact"><small>გასაყიდი ფასი</small><strong>${money(i.price)}</strong></div>
+        <div class="fact"><small>თვითღირებულება / ცალი</small><strong>${money(i.unit_cost_total)}</strong></div>
+        <div class="fact"><small>სავარაუდო მოგება / ცალი</small><strong>${money(margin)}</strong></div>
+        <div class="fact"><small>${i.arrival_status==='arrived'?'მარაგშია':'გზაშია'}</small><strong>${Number((i.arrival_status==='arrived'?i.current_stock:i.quantity)||0)} ცალი</strong></div>
+        <div class="fact"><small>მასალა · ზომა</small><strong>${esc(i.material||'—')} · ${esc(i.dimensions||i.size||'—')}</strong></div>
+        <div class="fact"><small>შესყიდვის სრული ღირებულება</small><strong>${money(i.line_cost_total)}</strong></div>
+      </div>
+      ${i.product_url?`<div class="subline"><a class="private-link" href="${esc(i.product_url)}" target="_blank" rel="noreferrer">მომწოდებლის ბმულის გახსნა →</a></div>`:''}
+      <div class="item-actions">${!i.deleted_at?`<button class="btn secondary small" onclick="editInventory('${esc(i.id)}')">რედაქტირება</button>${i.arrival_status==='in_transit'?`<button class="btn small" onclick="markArrived('${esc(i.id)}')">ჩამოსულია</button>`:''}<button class="btn danger small" onclick="archiveInventory('${esc(i.id)}')">წაშლა</button>`:`<button class="btn danger small" onclick="archiveInventory('${esc(i.id)}')">სამუდამოდ წაშლა</button>`}</div>
+    </div></article>`;
+  }).join(''):'<div class="empty" style="grid-column:1/-1">ჩანთები ვერ მოიძებნა. დაამატე პირველი ჩანთა მარაგში.</div>';
+  grid.querySelectorAll('.inventory-clickable').forEach(card=>{
+    card.tabIndex=0;card.setAttribute('role','button');
+    card.addEventListener('click',event=>{if(event.target.closest('button,a,input,label,select'))return;window.showInventoryDetails(card.dataset.inventoryId)});
+    card.addEventListener('keydown',event=>{if((event.key==='Enter'||event.key===' ')&&event.target===card){event.preventDefault();window.showInventoryDetails(card.dataset.inventoryId)}});
+  });
+}
+async function loadInventory(){const archived=document.getElementById('inventoryFilter').value==='archived';const data=await api('/inventory?archived='+archived);state.inventory=data.items||[];renderInventory()}
+document.getElementById('inventorySearch').oninput=renderInventory;document.getElementById('inventoryFilter').onchange=loadInventory;
+function openModal(id){document.getElementById(id).classList.add('open')}function closeModal(id){document.getElementById(id).classList.remove('open')}
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>closeModal(b.dataset.close));document.querySelectorAll('.modal-backdrop').forEach(b=>b.addEventListener('click',e=>{if(e.target===b)closeModal(b.id)}));
+function cropBounds(){
+  const viewport=document.getElementById('photoCropViewport'),box=viewport.getBoundingClientRect();
+  const baseScale=Math.max(box.width/photoEditorState.image.naturalWidth,box.height/photoEditorState.image.naturalHeight);
+  return {viewport,box,baseScale,width:photoEditorState.image.naturalWidth*baseScale*photoEditorState.zoom,height:photoEditorState.image.naturalHeight*baseScale*photoEditorState.zoom};
+}
+function clampCropPosition(){
+  const b=cropBounds();
+  photoEditorState.x=b.width<=b.box.width?Math.max(0,Math.min(b.box.width-b.width,photoEditorState.x)):Math.max(b.box.width-b.width,Math.min(0,photoEditorState.x));
+  photoEditorState.y=b.height<=b.box.height?Math.max(0,Math.min(b.box.height-b.height,photoEditorState.y)):Math.max(b.box.height-b.height,Math.min(0,photoEditorState.y));
+}
+function drawCropImage(){
+  if(!photoEditorState)return;
+  const b=cropBounds();
+  if(photoEditorState.x==null){photoEditorState.x=(b.box.width-b.width)/2;photoEditorState.y=(b.box.height-b.height)/2}
+  clampCropPosition();
+  const img=document.getElementById('photoCropImage');
+  img.style.width=`${b.width}px`;img.style.height=`${b.height}px`;img.style.left=`${photoEditorState.x}px`;img.style.top=`${photoEditorState.y}px`;
+  document.getElementById('photoCropZoomValue').textContent=`${photoEditorState.zoom.toFixed(2)}×`;
+}
+function openPhotoEditor(file,onApply,onCancel){
+  if(!file)return;
+  if(!['image/jpeg','image/png','image/webp'].includes(file.type)){toast('დაშვებულია JPG, PNG და WEBP ფოტო.',true);if(onCancel)onCancel();return}
+  if(file.size>5*1024*1024){toast('ფოტო 5 მბ-ზე დიდია.',true);if(onCancel)onCancel();return}
+  const reader=new FileReader();
+  reader.onerror=()=>{toast('ფოტოს წაკითხვა ვერ მოხერხდა.',true);if(onCancel)onCancel()};
+  reader.onload=()=>{
+    const img=document.getElementById('photoCropImage');
+    photoEditorState={file,dataUrl:reader.result,image:img,zoom:1,x:null,y:null,onApply,onCancel,drag:null,pointers:new Map(),pinch:null};
+    img.onload=()=>{document.getElementById('photoCropZoom').value='1';openModal('photoEditorModal');requestAnimationFrame(drawCropImage)};
+    img.onerror=()=>{photoEditorState=null;toast('ფოტოს გახსნა ვერ მოხერხდა.',true);if(onCancel)onCancel()};
+    img.src=reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+function cancelPhotoCrop(){
+  if(!photoEditorState){closeModal('photoEditorModal');return}
+  const cancel=photoEditorState.onCancel;photoEditorState=null;closeModal('photoEditorModal');
+  if(cancel)cancel();
+}
+function applyPhotoCrop(){
+  if(!photoEditorState)return;
+  const b=cropBounds(),scaleX=1200/b.box.width,scaleY=900/b.box.height;
+  const canvas=document.createElement('canvas');canvas.width=1200;canvas.height=900;
+  const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.drawImage(photoEditorState.image,photoEditorState.x*scaleX,photoEditorState.y*scaleY,b.width*scaleX,b.height*scaleY);
+  const result={data_url:canvas.toDataURL('image/jpeg',0.92),mime_type:'image/jpeg'};
+  const callback=photoEditorState.onApply;photoEditorState=null;closeModal('photoEditorModal');
+  if(callback)Promise.resolve(callback(result)).catch(error=>toast(error.message||'ფოტოს შენახვა ვერ მოხერხდა.',true));
+}
+function setCropZoom(zoom,anchorX=null,anchorY=null){
+  if(!photoEditorState)return;
+  const b=cropBounds(),ax=anchorX??b.box.width/2,ay=anchorY??b.box.height/2;
+  const imageX=(ax-photoEditorState.x)/b.width,imageY=(ay-photoEditorState.y)/b.height;
+  photoEditorState.zoom=Math.max(PHOTO_CROP_MIN_ZOOM,Math.min(PHOTO_CROP_MAX_ZOOM,zoom));
+  const next=cropBounds();photoEditorState.x=ax-imageX*next.width;photoEditorState.y=ay-imageY*next.height;
+  document.getElementById('photoCropZoom').value=String(photoEditorState.zoom);drawCropImage();
+}
+const cropViewport=document.getElementById('photoCropViewport');
+cropViewport.onpointerdown=e=>{
+  if(!photoEditorState)return;
+  cropViewport.focus({preventScroll:true});cropViewport.setPointerCapture(e.pointerId);
+  photoEditorState.pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(photoEditorState.pointers.size>=2){
+    const points=[...photoEditorState.pointers.values()],midX=(points[0].x+points[1].x)/2,midY=(points[0].y+points[1].y)/2,b=cropBounds();
+    photoEditorState.pinch={distance:Math.hypot(points[0].x-points[1].x,points[0].y-points[1].y),zoom:photoEditorState.zoom,imageX:(midX-b.box.left-photoEditorState.x)/b.width,imageY:(midY-b.box.top-photoEditorState.y)/b.height};
+    photoEditorState.drag=null;
+  }else{photoEditorState.drag={pointerId:e.pointerId,x:e.clientX,y:e.clientY,left:photoEditorState.x,top:photoEditorState.y};cropViewport.classList.add('dragging')}
+};
+cropViewport.onpointermove=e=>{
+  if(!photoEditorState?.pointers.has(e.pointerId))return;
+  photoEditorState.pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(photoEditorState.pinch&&photoEditorState.pointers.size>=2){
+    const points=[...photoEditorState.pointers.values()],distance=Math.hypot(points[0].x-points[1].x,points[0].y-points[1].y),midX=(points[0].x+points[1].x)/2,midY=(points[0].y+points[1].y)/2,b=cropBounds();
+    photoEditorState.zoom=Math.max(PHOTO_CROP_MIN_ZOOM,Math.min(PHOTO_CROP_MAX_ZOOM,photoEditorState.pinch.zoom*distance/Math.max(1,photoEditorState.pinch.distance)));
+    const next=cropBounds();photoEditorState.x=midX-b.box.left-photoEditorState.pinch.imageX*next.width;photoEditorState.y=midY-b.box.top-photoEditorState.pinch.imageY*next.height;
+    document.getElementById('photoCropZoom').value=String(photoEditorState.zoom);drawCropImage();return;
+  }
+  if(photoEditorState.drag?.pointerId===e.pointerId){photoEditorState.x=photoEditorState.drag.left+e.clientX-photoEditorState.drag.x;photoEditorState.y=photoEditorState.drag.top+e.clientY-photoEditorState.drag.y;drawCropImage()}
+};
+function endPhotoCropDrag(e){
+  if(!photoEditorState)return;
+  photoEditorState.pointers.delete(e.pointerId);photoEditorState.pinch=null;
+  if(photoEditorState.pointers.size===1){const [pointerId,p]=[...photoEditorState.pointers.entries()][0];photoEditorState.drag={pointerId,x:p.x,y:p.y,left:photoEditorState.x,top:photoEditorState.y}}
+  else{photoEditorState.drag=null;e.currentTarget.classList.remove('dragging')}
+}
+cropViewport.onpointerup=endPhotoCropDrag;cropViewport.onpointercancel=endPhotoCropDrag;cropViewport.onlostpointercapture=endPhotoCropDrag;
+cropViewport.onwheel=e=>{if(!photoEditorState)return;e.preventDefault();const b=cropBounds();setCropZoom(photoEditorState.zoom*Math.exp(-e.deltaY*.0015),e.clientX-b.box.left,e.clientY-b.box.top)};
+cropViewport.ondblclick=e=>{if(!photoEditorState)return;const b=cropBounds();setCropZoom(photoEditorState.zoom>1?1:2,e.clientX-b.box.left,e.clientY-b.box.top)};
+cropViewport.onkeydown=e=>{if(!photoEditorState)return;const step=e.shiftKey?10:2;let dx=0,dy=0;if(e.key==='ArrowLeft')dx=step;else if(e.key==='ArrowRight')dx=-step;else if(e.key==='ArrowUp')dy=step;else if(e.key==='ArrowDown')dy=-step;else return;e.preventDefault();photoEditorState.x+=dx;photoEditorState.y+=dy;drawCropImage()};
+document.getElementById('photoCropZoom').oninput=e=>setCropZoom(Number(e.target.value));
+document.getElementById('photoZoomOut').onclick=()=>photoEditorState&&setCropZoom(photoEditorState.zoom-.1);
+document.getElementById('photoZoomIn').onclick=()=>photoEditorState&&setCropZoom(photoEditorState.zoom+.1);
+document.getElementById('cancelPhotoCrop').onclick=cancelPhotoCrop;document.getElementById('cancelPhotoCropTop').onclick=cancelPhotoCrop;document.getElementById('applyPhotoCrop').onclick=applyPhotoCrop;document.getElementById('resetPhotoCrop').onclick=()=>{if(!photoEditorState)return;photoEditorState.zoom=1;photoEditorState.x=null;photoEditorState.y=null;document.getElementById('photoCropZoom').value='1';drawCropImage()};
+document.getElementById('photoEditorModal').addEventListener('click',e=>{if(e.target.id==='photoEditorModal')cancelPhotoCrop()});
+async function showBagDetails(bagId){
+  try{
+    if(!state.catalog.length){const data=await api('/catalog');state.catalog=data.items||[]}
+    if(!state.inventory.length){const data=await api('/inventory');state.inventory=data.items||[]}
+    const bag=state.catalog.find(x=>String(x.id)===String(bagId));
+    let item=state.inventory.find(x=>String(x.public_bag_id)===String(bagId));
+    if(!item){const archived=await api('/inventory?archived=true');item=(archived.items||[]).find(x=>String(x.public_bag_id)===String(bagId))||null}
+    if(!bag&&!item){toast('ჩანთის დეტალები ვერ მოიძებნა.',true);return}
+    const photo=item?.inventory_photo_url||bag?.photos?.[0];
+    const status=item?(item.deleted_at?'არქივი':item.arrival_status==='arrived'?'ჩამოსულია':'გზაშია'):bag?.status==='in_transit'?'გზაშია':Number(bag?.stock)>0?'მარაგშია':'გაყიდულია';
+    const rows=item?[
+      ['ბრენდი / მოდელი',[item.brand,item.model].filter(Boolean).join(' · ')||'—'],['ფერი',item.color],['მასალა',item.material],['ზომა / ზომები',[item.size,item.dimensions].filter(Boolean).join(' · ')],['წონა',item.weight_grams?`${item.weight_grams} გრამი`:null],['გასაყიდი ფასი',money(item.price)],['შესყიდვის ფასი',money(item.purchase_cost)],['ტრანსპორტირება / ცალი',money(item.shipping_cost)],['განბაჟება / ცალი',money(item.customs_cost)],['სხვა თვითღირებულება / ცალი',money(item.other_unit_cost)],['თვითღირებულება / ცალი',money(item.unit_cost_total)],['მოგება / ცალი',money(Number(item.price||0)-Number(item.unit_cost_total||0))],[item.arrival_status==='arrived'?'მარაგშია':'გზაშია',Number((item.arrival_status==='arrived'?item.current_stock:item.quantity)||0)+' ცალი'],['სტატუსი',status],['აღწერა',item.description],['პირადი შენიშვნა',item.private_notes],['მომწოდებლის ბმული',item.product_url]
+    ]:[['ბრენდი / მოდელი',[bag?.brand,bag?.model].filter(Boolean).join(' · ')||'—'],['ფერი',bag?.color],['მასალა',bag?.material],['ზომა / ზომები',[bag?.size,bag?.dimensions].filter(Boolean).join(' · ')],['გასაყიდი ფასი',money(bag?.price)],['მარაგი',`${Number(bag?.stock||0)} ცალი`],['სტატუსი',status],['აღწერა',bag?.description]];
+    document.getElementById('bagDetailsTitle').textContent=item?.name||bag?.name||'ჩანთის დეტალები';
+    document.getElementById('bagDetailsBody').innerHTML=`${photo?`<img class="detail-photo" src="${esc(photo)}" alt="${esc(item?.name||bag?.name||'ჩანთა')}">`:''}<div class="mini-summary">${rows.filter(([,v])=>v!==null&&v!==undefined&&v!=='').map(([k,v])=>`<div class="mini-line"><span>${esc(k)}</span><strong>${k==='მომწოდებლის ბმული'?`<a class="private-link" href="${esc(v)}" target="_blank" rel="noreferrer">ბმულის გახსნა ↗</a>`:esc(v)}</strong></div>`).join('')}</div>`;
+    const editButton=document.getElementById('editBagFromDetails');
+    editButton.style.display=item&&!item.deleted_at?'':'none';
+    editButton.onclick=()=>{closeModal('bagDetailsModal');window.editInventory(item.id)};
+    openModal('bagDetailsModal');
+  }catch(e){toast(e.message,true)}
+}
+window.showInventoryDetails=id=>{const item=state.inventory.find(x=>String(x.id)===String(id));if(item)showBagDetails(item.public_bag_id);else toast('ჩანთა ვერ მოიძებნა.',true)};
+window.showOrderBag=orderId=>{
+  const order=state.orders.find(row=>String(row.id)===String(orderId));
+  if(order?.bag_id)return showBagDetails(order.bag_id);
+  let bag=order?.bag_snapshot;
+  if(typeof bag==='string'){try{bag=JSON.parse(bag)}catch{bag=null}}
+  if(!bag){toast('შეკვეთაში ჩანთის შენახული დეტალები ვერ მოიძებნა.',true);return}
+  const title=bag.name||order.bag_name||'ჩანთის ისტორიული დეტალები';
+  const rows=[['ბრენდი / მოდელი',[bag.brand,bag.model].filter(Boolean).join(' · ')||'—'],['ფერი',bag.color],['მასალა',bag.material],['ზომა / ზომები',[bag.size,bag.dimensions].filter(Boolean).join(' · ')],['გასაყიდი ფასი',bag.price==null?null:money(bag.price)],['აღწერა',bag.description],['შეკვეთისას არსებული მარაგი',bag.stock==null?null:`${bag.stock} ცალი`]];
+  const photo=Array.isArray(bag.photos)?bag.photos[0]:null;
+  document.getElementById('bagDetailsTitle').textContent=title;
+  document.getElementById('bagDetailsBody').innerHTML=`${photo?`<img class="detail-photo" src="${esc(photo)}" alt="${esc(title)}">`:''}<div class="mini-summary">${rows.filter(([,value])=>value!==null&&value!==undefined&&value!=='').map(([label,value])=>`<div class="mini-line"><span>${esc(label)}</span><strong>${esc(value)}</strong></div>`).join('')}</div>`;
+  document.getElementById('editBagFromDetails').style.display='none';openModal('bagDetailsModal');
+};
+function readForm(form){return Object.fromEntries(new FormData(form).entries())}
+function fillForm(form,data){for(const [key,value] of Object.entries(data||{})){const el=form.elements.namedItem(key);if(el&&value!=null)el.value=el.type==='date'?String(value).slice(0,10):value}}
+function resetInventoryModal(item=null){const form=document.getElementById('inventoryForm');form.reset();pendingInventoryPhotoData=null;form.elements.id.value=item?.id||'';document.getElementById('inventoryModalTitle').textContent=item?'ჩანთის რედაქტირება':'ჩანთის დამატება';document.getElementById('arrivalField').style.display=item?'none':'';document.getElementById('inventoryImage').value='';document.getElementById('inventoryPreview').innerHTML=item?.inventory_photo_url?`არსებული ფოტო <img src="${esc(item.inventory_photo_url)}" alt="">`:'ფოტო მარაგშიც და AI კატალოგშიც აისახება.';const arrived=item?.arrival_status==='arrived';
+form.elements.quantity.min=arrived?'0':'1';
+form.dataset.initialStock=arrived?String(item.current_stock):'';
+if(item)fillForm(form,{...item,quantity:arrived?item.current_stock:item.quantity});else{form.elements.purchase_date.value=new Date().toISOString().slice(0,10);form.elements.arrival_status.value='in_transit';form.elements.shipping_cost.value='0';form.elements.customs_cost.value='0';form.elements.other_unit_cost.value='0';form.elements.quantity.value='1'}}
+document.getElementById('addInventory').onclick=()=>{resetInventoryModal();openModal('inventoryModal')};window.editInventory=id=>{const item=state.inventory.find(x=>x.id===id);if(!item)return;resetInventoryModal(item);openModal('inventoryModal')};
+document.getElementById('inventoryImage').onchange=e=>{const file=e.target.files[0];if(!file)return;openPhotoEditor(file,data=>{pendingInventoryPhotoData=data;document.getElementById('inventoryPreview').innerHTML=`ახალი ჩამოჭრილი ფოტო <img src="${esc(data.data_url)}" alt="">`},()=>{e.target.value='';pendingInventoryPhotoData=null})};
+document.getElementById('inventoryForm').onsubmit=async e=>{e.preventDefault();const button=document.getElementById('saveInventory');button.disabled=true;try{const form=e.currentTarget;const id=form.elements.id.value;const payload=readForm(form);delete payload.id;
+if(form.dataset.initialStock!==''){
+  payload.expected_stock=Number(form.dataset.initialStock);
+  payload.available_stock=Number(payload.quantity);
+  delete payload.quantity;
+}
+const response=await api('/inventory'+(id?'/'+encodeURIComponent(id):''),{method:id?'PUT':'POST',body:JSON.stringify(payload)});const newId=id||response.item?.id;if(pendingInventoryPhotoData&&newId)await api(`/inventory/${encodeURIComponent(newId)}/photo`,{method:'POST',body:JSON.stringify(pendingInventoryPhotoData)});pendingInventoryPhotoData=null;closeModal('inventoryModal');toast(response.message||'მარაგი განახლდა.');await loadInventory();await loadOverview()}catch(err){toast(err.message,true)}finally{button.disabled=false}};
+window.markArrived=async id=>{if(!confirm('მონიშნო, რომ ჩანთები ჩამოვიდა? AI-ის კატალოგში ხელმისაწვდომი მარაგიც განახლდება.'))return;try{const r=await api(`/inventory/${encodeURIComponent(id)}/arrive`,{method:'POST'});toast(r.message);await loadInventory();await loadOverview()}catch(e){toast(e.message,true)}};
+window.archiveInventory=async id=>{const item=state.inventory.find(row=>String(row.id)===String(id));const name=item?.name||'ეს ჩანთა';if(!confirm(`„${name}“ სამუდამოდ წაიშლება მარაგისა და AI კატალოგის მონაცემთა ბაზებიდან. დაკავშირებული ორდერების ისტორიული დეტალები შენარჩუნდება. წაშლა ვერ გაუქმდება. გავაგრძელო?`))return;try{const r=await api(`/inventory/${encodeURIComponent(id)}`,{method:'DELETE'});toast(r.message);await loadInventory();await loadOverview();if(state.page==='catalog')await loadCatalog()}catch(e){toast(e.message,true)}};
+
+function renderCatalog(){
+  const q=document.getElementById('catalogSearch').value.toLowerCase().trim();
+  const items=state.catalog.filter(i=>!q||[i.name,i.brand,i.model,i.color,i.material].join(' ').toLowerCase().includes(q));
+  document.getElementById('catalogGrid').innerHTML=items.length?items.map(i=>{
+    const photo=i.photos?.[0]?`<img class="item-photo" src="${esc(i.photos[0])}" alt="${esc(i.name)}">`:'<div class="photo-empty">სარეკლამო ფოტო არ არის</div>';
+    const inTransit=i.status==='in_transit';
+    const soldOut=Number(i.stock)<=0&&!inTransit;
+    const statusClass=inTransit?'gold':soldOut?'red':'green';
+    const statusText=inTransit?'გზაშია':soldOut?'გაყიდულია':'მარაგშია';
+    const photoClass=i.photo_replaced?'btn secondary small':'btn small photo-unreplaced';
+    return `<article class="card item-card">${photo}<div class="item-content"><div class="item-title"><div><h3>${esc(i.name)}</h3><div class="subline">${esc([i.brand,i.model,i.color].filter(Boolean).join(' · ')||'—')}</div></div><span class="badge ${statusClass}">${statusText}</span></div><div class="facts"><div class="fact"><small>გასაყიდი ფასი</small><strong>${money(i.price)}</strong></div><div class="fact"><small>AI-ის მარაგი</small><strong>${Number(i.stock||0)} ცალი</strong></div><div class="fact"><small>მასალა</small><strong>${esc(i.material||'—')}</strong></div><div class="fact"><small>ზომა</small><strong>${esc(i.dimensions||i.size||'—')}</strong></div></div><p class="subline">${esc(i.description||'აღწერა არ არის')}</p><div class="item-actions"><label class="${photoClass}">${i.photos?.length?'სარეკლამო ფოტოს შეცვლა':'სარეკლამო ფოტოს დამატება'}<input type="file" accept="image/jpeg,image/png,image/webp" hidden onchange="selectAdPhoto('${esc(i.id)}',this.files[0]);this.value=''"></label></div></div></article>`
+  }).join(''):'<div class="empty" style="grid-column:1/-1">AI-ის კატალოგში ჩანთები ჯერ არ არის.</div>'
+}
+async function loadCatalog(){await api('/catalog/sync-inventory-photos',{method:'POST'});const data=await api('/catalog');state.catalog=data.items||[];renderCatalog()}
+document.getElementById('catalogSearch').oninput=renderCatalog;
+window.selectAdPhoto=(id,file)=>openPhotoEditor(file,data=>window.uploadAdPhoto(id,data));
+window.uploadAdPhoto=async(id,data)=>{try{const result=await api(`/catalog/${encodeURIComponent(id)}/photo`,{method:'POST',body:JSON.stringify(data)});toast(result.message);await loadCatalog();await loadInventory()}catch(e){toast(e.message,true)}};
+
+function statusBadge(status){const labels={draft:'მოლოდინშია',confirmed:'დადასტურებულია',delivered:'მიწოდებულია',cancelled:'გაუქმებულია'};const cl=['confirmed','delivered'].includes(status)?'order-state-confirmed':status==='draft'?'order-state-unconfirmed':'red';return `<span class="badge ${cl}">${esc(labels[status]||status||'—')}</span>`}
+function paymentLabel(value){return value==='transfer'?'ანგარიშზე ჩარიცხვა':value==='courier'?'კურიერთან':'—'}
+function paymentState(o){
+  if(o.payment_received_at){const emoji=o.payment_method==='courier'?' 🚚':o.payment_method==='transfer'?' 📲':'';return {text:`გადახდილია${emoji}`,className:'payment-paid'}}
+  if(o.courier_due)return {text:'კურიერთან გადასახდელია',className:'payment-due'};
+  if(o.payment_status==='transfer_review')return {text:'გადარიცხვა დასადასტურებელია',className:'payment-neutral-pill'};
+  return {text:o.status==='draft'?'შეკვეთა მოლოდინშია':'გადახდა არ არის მონიშნული',className:'payment-neutral-pill'};
+}
+function deliveryState(o){
+  const value=o.delivery_status||'pending';
+  const labels={pending:'გასაგზავნია',shipped:'გაგზავნილია · ჩაბარებას ელოდება',delivered:'ჩაბარდა კლიენტს'};
+  return {value,text:labels[value]||labels.pending,className:value==='delivered'?'green':value==='shipped'?'gold':''};
+}
+function renderOrders(){
+  const q=document.getElementById('orderSearch').value.toLowerCase().trim(),filter=document.getElementById('orderFilter').value;
+  let items=state.orders.filter(o=>!q||[o.id,o.client_name,o.phone,o.address,o.bag_name,o.psid].join(' ').toLowerCase().includes(q));
+  if(filter==='due')items=items.filter(o=>o.courier_due);
+  if(filter==='paid')items=items.filter(o=>!!o.payment_received_at);
+  if(filter==='draft')items=items.filter(o=>o.status==='draft');
+  document.getElementById('ordersBody').innerHTML=items.length?items.map(o=>{
+    const payment=paymentState(o);
+    const delivery=deliveryState(o);
+    return `<tr>
+      <td><div class="customer-name">#${esc(o.id)}</div><div class="customer-detail">${dateText(o.created_at)}</div></td>
+      <td><div class="customer-name">${esc(o.client_name||'—')}</div><div class="customer-detail">${esc(o.phone||'')}</div></td>
+      <td>${esc(o.bag_name||'—')}</td><td><div class="customer-detail">${esc(o.address||'—')}</div></td>
+      <td>${esc(paymentLabel(o.payment_method))}</td>
+      <td><div class="num">${money(o.total)}</div><span class="payment-pill ${payment.className}">${esc(payment.text)}</span></td>
+      <td>${statusBadge(o.status)}</td>
+      <td><div class="delivery-status-cell"><div class="delivery-icon-picker" role="group" aria-label="მიწოდების სტატუსის არჩევა"><button type="button" class="delivery-icon ${delivery.value==='pending'?'selected pending':''}" title="გასაგზავნია" aria-label="გასაგზავნია" aria-pressed="${delivery.value==='pending'}" onclick="setDeliveryStatus('${esc(o.id)}','pending')">❌</button><button type="button" class="delivery-icon ${delivery.value==='shipped'?'selected shipped':''}" title="გაგზავნილია" aria-label="გაგზავნილია" aria-pressed="${delivery.value==='shipped'}" onclick="setDeliveryStatus('${esc(o.id)}','shipped')">🚚</button><button type="button" class="delivery-icon ${delivery.value==='delivered'?'selected delivered':''}" title="კლიენტს ჩაბარდა" aria-label="კლიენტს ჩაბარდა" aria-pressed="${delivery.value==='delivered'}" onclick="setDeliveryStatus('${esc(o.id)}','delivered')">✅</button></div><span class="badge ${delivery.className}">${esc(delivery.text)}</span></div></td>
+      <td><button class="btn secondary small" onclick="showOrder('${esc(o.id)}')">დეტალები</button> <button type="button" class="btn danger small" onclick="deleteOrder('${esc(o.id)}',this)">წაშლა</button></td>
+    </tr>`
+  }).join(''):'<tr><td colspan="9"><div class="empty">შეკვეთები ვერ მოიძებნა.</div></td></tr>'
+}
+async function loadOrders(){const data=await api('/orders');state.orders=data.items||[];renderOrders()}document.getElementById('orderSearch').oninput=renderOrders;document.getElementById('orderFilter').onchange=renderOrders;
+window.showOrder=id=>{
+  const o=state.orders.find(row=>String(row.id)===String(id));if(!o)return;
+  document.getElementById('orderModalSubtitle').textContent=`#${o.id} · ${dateText(o.created_at)}`;
+  const productPrice=o.item_price_snapshot??Math.max(0,Number(o.total||0)-Number(o.delivery_fee||0)),pay=paymentState(o);
+  const lines=[['კლიენტი',o.client_name],['ტელეფონი',o.phone],['ჩანთა',o.bag_name],['მისამართი',o.address],['გადახდის მეთოდი',paymentLabel(o.payment_method)],['ჩანთის ფასი',money(productPrice)],['მიწოდება',money(o.delivery_fee)],['ორდერის ჯამი',money(o.total)],['ორდერის სტატუსი',statusBadge(o.status)],['მიწოდების სტატუსი',deliveryState(o).text],['გადახდა',pay.text],['გადახდის თარიღი',o.payment_received_at?dateText(o.payment_received_at):null],['კლიენტის Messenger ID',o.psid],['კურიერთან გაგზავნილია',o.courier_submitted?'კი':'არა']];
+  document.getElementById('orderDetails').innerHTML=lines.filter(([,v])=>v!==null&&v!==undefined&&v!=='').map(([k,v])=>`<div class="mini-line"><span>${esc(k)}</span><strong>${k==='ჩანთა'?`<button class="link-button" onclick="showOrderBag('${esc(o.id)}')">${esc(o.bag_name||'ჩანთა')} · დეტალები ↗</button>`:k==='ორდერის სტატუსი'?v:esc(v)}</strong></div>`).join('');
+  const canConfirmPayment=['confirmed','delivered'].includes(o.status);
+  document.getElementById('orderModalActions').innerHTML=`${canConfirmPayment&&!o.payment_received_at?`<button type="button" class="btn gold" onclick="markPaid('${esc(o.id)}')">გადახდილია</button>`:''}${o.payment_received_at?`<button type="button" class="btn secondary" onclick="markUnpaid('${esc(o.id)}')">გადახდის გაუქმება</button>`:''}<button type="button" class="btn secondary" onclick="closeModal('orderModal')">დახურვა</button><button type="button" class="btn danger" onclick="deleteOrder('${esc(o.id)}',this)">შეკვეთის წაშლა</button>`;
+  openModal('orderModal');
+};
+window.deleteOrder=async(id,button)=>{
+  const order=state.orders.find(item=>String(item.id)===String(id));
+  if(!order)return;
+  const confirmed=confirm(
+    'სამუდამოდ წაიშალოს შეკვეთა #'+id+'? გადახდილი თანხა ფინანსებიდან ამოაკლდება. '+
+    'მარაგი და კურიერის საიტზე არსებული ჩანაწერი ამ მოქმედებით არ იცვლება.'
+  );
+  if(!confirmed)return;
+  button.disabled=true;
+  try{
+    const response=await api('/orders/'+encodeURIComponent(id),{method:'DELETE'});
+    closeModal('orderModal');
+    toast(response.message);
+    await loadOrders();
+    await loadOverview();
+    if(state.page==='finance')await loadFinance();
+  }catch(error){toast(error.message,true)}
+  finally{button.disabled=false}
+};
+window.markPaid=async id=>{if(!confirm('დაადასტურო, რომ კლიენტმა შეკვეთის სრული თანხა გადაიხადა? ეს თანხა ფინანსებში შემოსავალად ჩაითვლება.'))return;try{const r=await api(`/orders/${encodeURIComponent(id)}`,{method:'PATCH',body:JSON.stringify({action:'mark_paid'})});toast(r.message);await loadOrders();await loadOverview();if(state.page==='finance')await loadFinance();if(document.getElementById('orderModal').classList.contains('open'))window.showOrder(id)}catch(e){toast(e.message,true)}};
+window.markUnpaid=async id=>{if(!confirm('გადახდის დადასტურება მოიხსნას? შემოსავალი ფინანსებიდან ამოაკლდება.'))return;try{const r=await api(`/orders/${encodeURIComponent(id)}`,{method:'PATCH',body:JSON.stringify({action:'mark_unpaid'})});toast(r.message);await loadOrders();await loadOverview();if(state.page==='finance')await loadFinance();if(document.getElementById('orderModal').classList.contains('open'))window.showOrder(id)}catch(e){toast(e.message,true)}};
+window.setDeliveryStatus=async(id,delivery_status)=>{try{const r=await api(`/orders/${encodeURIComponent(id)}`,{method:'PATCH',body:JSON.stringify({action:'set_delivery_status',delivery_status})});toast(r.message);await loadOrders();await loadOverview();if(document.getElementById('orderModal').classList.contains('open'))window.showOrder(id)}catch(e){toast(e.message,true);await loadOrders()}};
+window.markDelivered=async id=>{if(!confirm('მონიშნო, რომ შეკვეთა კლიენტს ჩაბარდა?'))return;try{const r=await api(`/orders/${encodeURIComponent(id)}`,{method:'PATCH',body:JSON.stringify({action:'mark_delivered'})});toast(r.message);await loadOrders();await loadOverview()}catch(e){toast(e.message,true)}};
+
+function updateManualOrderTotal(){
+  const itemPrice=Number(document.getElementById('manualItemPrice').value||0);
+  const delivery=Number(document.getElementById('manualDeliveryFee').value||0);
+  document.getElementById('manualOrderTotal').textContent=money(itemPrice+delivery);
+}
+function renderManualBagChoices(query=''){
+  const normalized=query.trim().toLowerCase();
+  const options=state.manualBagChoices.filter(b=>!normalized||[b.name,b.brand,b.model,b.color].filter(Boolean).join(' ').toLowerCase().includes(normalized));
+  const list=document.getElementById('manualOrderBagOptions');
+  list.innerHTML=options.length?options.map(b=>`<button type="button" class="bag-option" role="option" onclick="chooseManualOrderBag('${esc(b.id)}')"><strong>${esc(b.name)}</strong><small>${esc([b.brand,b.model,b.color].filter(Boolean).join(' · ')||'')} · ${Number(b.stock)} ცალი · ${money(b.price)}</small></button>`).join(''):'<div class="bag-picker-hint" style="padding:10px 12px">ასეთი ჩანთა მარაგში ვერ მოიძებნა.</div>';
+  list.classList.add('open');document.getElementById('manualOrderBagSearch').setAttribute('aria-expanded','true');
+}
+window.chooseManualOrderBag=id=>{
+  const bag=state.manualBagChoices.find(item=>String(item.id)===String(id));if(!bag)return;
+  document.getElementById('manualOrderBag').value=bag.id;
+  document.getElementById('manualOrderBagSearch').value=bag.name;
+  document.getElementById('manualOrderBagOptions').classList.remove('open');
+  document.getElementById('manualOrderBagSearch').setAttribute('aria-expanded','false');
+  document.getElementById('manualBagHint').textContent=`არჩეულია: ${bag.name} · ${Number(bag.stock)} ცალი მარაგში`;
+  document.getElementById('manualItemPrice').value=Number(bag.price||0);
+  document.getElementById('saveManualOrder').disabled=false;updateManualOrderTotal();
+};
+window.openManualOrder=async()=>{
+  try{
+    await loadCatalog();
+    const choices=state.catalog.filter(b=>Number(b.stock||0)>0&&b.status!=='in_transit');
+    const form=document.getElementById('manualOrderForm');
+    form.reset();
+    syncManualPayment();
+    state.manualBagChoices=choices;
+    document.getElementById('manualOrderBag').value='';
+    document.getElementById('manualOrderBagSearch').value='';
+    document.getElementById('manualOrderBagOptions').classList.remove('open');
+    document.getElementById('manualOrderBagSearch').setAttribute('aria-expanded','false');
+    document.getElementById('manualBagHint').textContent=choices.length?'აირჩიე ჩანთა სიიდან ან აკრიფე სახელი საძიებლად.':'ხელმისაწვდომი ჩამოსული ჩანთა არ არის.';
+    document.getElementById('saveManualOrder').disabled=true;
+    renderManualBagChoices('');document.getElementById('manualOrderBagOptions').classList.remove('open');document.getElementById('manualOrderBagSearch').setAttribute('aria-expanded','false');
+    document.getElementById('manualDeliveryFee').value='0';
+    updateManualOrderTotal();
+    openModal('manualOrderModal');
+  }catch(e){toast(e.message,true)}
+};
+document.getElementById('addManualOrder').onclick=window.openManualOrder;
+document.getElementById('manualOrderBagSearch').onfocus=e=>renderManualBagChoices(e.target.value);
+document.getElementById('manualOrderBagSearch').oninput=e=>{document.getElementById('manualOrderBag').value='';document.getElementById('manualBagHint').textContent='აირჩიე ჩანთა ჩამოშლილი სიიდან.';document.getElementById('saveManualOrder').disabled=true;renderManualBagChoices(e.target.value)};
+document.getElementById('manualOrderBagSearch').onkeydown=e=>{if(e.key==='Enter'){const first=document.querySelector('#manualOrderBagOptions .bag-option');if(first){e.preventDefault();first.click()}}if(e.key==='Escape'){document.getElementById('manualOrderBagOptions').classList.remove('open');e.currentTarget.setAttribute('aria-expanded','false')}};
+document.addEventListener('click',e=>{if(!e.target.closest('.bag-picker')){document.getElementById('manualOrderBagOptions').classList.remove('open');document.getElementById('manualOrderBagSearch').setAttribute('aria-expanded','false')}});
+document.getElementById('manualItemPrice').oninput=updateManualOrderTotal;
+document.getElementById('manualDeliveryFee').oninput=updateManualOrderTotal;
+function syncManualPayment(){
+  const form=document.getElementById('manualOrderForm');
+  const paid=form.elements.is_paid;
+  paid.checked=form.elements.payment_method.value==='transfer';
+  paid.disabled=paid.checked;
+}
+document.getElementById('manualOrderForm').elements.payment_method.onchange=syncManualPayment;
+document.getElementById('manualOrderForm').onsubmit=async e=>{
+  e.preventDefault();
+  const form=e.currentTarget,button=document.getElementById('saveManualOrder');
+  button.disabled=true;
+  const payload={
+    bag_id:form.elements.bag_id.value,
+    client_name:form.elements.client_name.value,
+    phone:form.elements.phone.value,
+    address:form.elements.address.value,
+    payment_method:form.elements.payment_method.value,
+    item_price:Number(form.elements.item_price.value),
+    delivery_fee:Number(form.elements.delivery_fee.value||0),
+    is_paid:form.elements.is_paid.checked,
+  };
+  try{
+    const result=await api('/orders',{method:'POST',body:JSON.stringify(payload)});
+    closeModal('manualOrderModal');toast(result.message||'ორდერი დაემატა.');
+    await loadOrders();await loadOverview();
+    if(state.page==='finance')await loadFinance();
+  }catch(error){toast(error.message,true)}finally{button.disabled=false}
+};
+
+function financeBounds(){
+  const month=document.getElementById('financeMonth').value;
+  if(!month)return null;
+  const [year,monthNumber]=month.split('-').map(Number);
+  const lastDay=new Date(year,monthNumber,0).getDate();
+  return {start:`${month}-01`,end:`${month}-${String(lastDay).padStart(2,'0')}`};
+}
+async function loadFinance(){
+  const month=document.getElementById('financeMonth').value;
+  const bounds=financeBounds();
+  const query=bounds?`?start=${encodeURIComponent(bounds.start)}&end=${encodeURIComponent(bounds.end)}`:'';
+  const [overview,exp,orders]=await Promise.all([api(`/overview${query}`),api('/expenses'),api('/orders')]);
+  state.overview=overview;
+  state.expenses=(exp.items||[]).filter(item=>!month||String(item.expense_date||'').startsWith(month));
+  state.orders=orders.items||[];
+  document.getElementById('financePeriodLabel').textContent=month?`${new Intl.DateTimeFormat('ka-GE',{month:'long',year:'numeric'}).format(new Date(`${month}-01T00:00:00`))} · ფინანსური შეჯამება`:'ყველა დრო · სრული ფინანსური შეჯამება';
+  document.getElementById('financeAll').classList.toggle('period-active',!month);
+  document.getElementById('applyFinance').classList.toggle('period-active',!!month);
+  const f=overview.finance||{};
+  document.getElementById('financeStats').innerHTML=[stat('გადახდილი შემოსავალი',money(f.paid_income),'კლიენტის მიერ გადახდილი სრული თანხა','₾'),stat('საქონლის მთლიანი მოგება',money(f.gross_profit),`მთლიანი შემოსავლის ${percent(Number(f.gross_profit||0),Number(f.paid_income||0))}`,'↗'),stat('წმინდა მოგება',money(f.net_profit),`მთლიანი შემოსავლის ${percent(Number(f.net_profit||0),Number(f.paid_income||0))}`,'✦'),stat('სრული ფულადი ხარჯი',money(f.total_cash_costs),'მარაგის შესყიდვა + რეკლამა/სხვა','↓','gold')].join('');
+  document.getElementById('purchaseCost').textContent=money(f.inventory_purchases);
+  document.getElementById('cashCosts').textContent=money(f.total_cash_costs);
+  const cats=Object.entries(f.expense_categories||{}).sort((a,b)=>b[1]-a[1]);
+  const max=Math.max(1,...cats.map(x=>Number(x[1])));
+  document.getElementById('expenseBreakdown').innerHTML=cats.length?cats.map(([name,value])=>`<div class="breakdown-row"><span>${esc(name)}</span><div class="bar"><i style="width:${Math.max(2,Number(value)/max*100)}%"></i></div><strong>${money(value)}</strong></div>`).join(''):'<div class="empty">ამ პერიოდში რეკლამის ან სხვა ხარჯი არ არის დამატებული.</div>';
+  document.getElementById('financeDetails').innerHTML=`<div class="mini-line"><span>პროდუქტის გაყიდვებიდან</span><strong>${money(f.product_income)}</strong></div><div class="mini-line"><span>მიწოდებისთვის მიღებული თანხა</span><strong>${money(f.delivery_collected)}</strong></div><div class="mini-line"><span>თვითღირებულება ცნობილი</span><strong>− ${money(f.cogs)}</strong></div><div class="mini-line"><span>ხარჯები: ${cats.map(c=>esc(c[0])).join(', ')||'ჯერ არ არის'}</span><strong>− ${money(f.operating_expenses)}</strong></div><div class="mini-line"><span>სუფთა მოგება</span><strong>${money(f.net_profit)}</strong></div><div class="mini-line"><span>თვითღირებულება ჯერ უცნობია</span><strong>${Number(f.cogs_unknown_orders||0)} გადახდილი ორდერი</strong></div>`;
+  renderExpenses();
+}
+document.getElementById('financeAll').onclick=()=>{document.getElementById('financeMonth').value='';loadFinance().catch(e=>toast(e.message,true))};
+document.getElementById('applyFinance').onclick=()=>loadFinance().catch(e=>toast(e.message,true));
+const isAdExpense=item=>String(item.category||'').trim().toLocaleLowerCase()==='რეკლამა';
+function renderExpenseRows(targetId,items,emptyText){const body=document.getElementById(targetId);body.innerHTML=items.length?items.map(e=>`<tr><td>${dateText(e.expense_date)}</td><td><strong>${esc(e.category)}</strong><div class="customer-detail">${esc(e.description)}</div></td><td class="num">${money(e.amount)}</td><td><div class="actions"><button class="btn secondary small" onclick="editExpense('${esc(e.id)}')">✎</button><button class="btn danger small" onclick="deleteExpense('${esc(e.id)}')">×</button></div></td></tr>`).join(''):`<tr><td colspan="4"><div class="empty">${emptyText}</div></td></tr>`}
+function renderExpenses(){const ads=state.expenses.filter(isAdExpense),general=state.expenses.filter(item=>!isAdExpense(item));renderExpenseRows('adExpensesBody',ads,'ამ პერიოდში რეკლამის ხარჯი არ არის დამატებული.');renderExpenseRows('generalExpensesBody',general,'ამ პერიოდში სხვა ხარჯი არ არის დამატებული.')}
+function resetExpenseModal(item=null,type='general'){const form=document.getElementById('expenseForm');form.reset();const adMode=item?isAdExpense(item):type==='ad';form.elements.id.value=item?.id||'';form.elements.expense_date.value=item?.expense_date||new Date().toISOString().slice(0,10);document.getElementById('expenseCategoryField').style.display=adMode?'none':'';const adOption=[...form.elements.category.options].find(option=>option.value==='რეკლამა');adOption.hidden=!adMode;adOption.disabled=!adMode;form.elements.category.value=adMode?'რეკლამა':(item?.category||'სხვა');document.getElementById('expenseModalTitle').textContent=item?(adMode?'რეკლამის ხარჯის რედაქტირება':'სხვა ხარჯის რედაქტირება'):(adMode?'რეკლამის ხარჯის დამატება':'სხვა ხარჯის დამატება');form.elements.description.placeholder=adMode?'მაგ. Facebook-ის რეკლამა ნოემბერში':'მაგ. შეფუთვა ან კურიერის ხარჯი';if(item)fillForm(form,item);form.elements.category.value=adMode?'რეკლამა':(item?.category||'სხვა')}
+document.getElementById('addAdExpense').onclick=()=>{state.editingExpense=null;resetExpenseModal(null,'ad');openModal('expenseModal')};document.getElementById('addGeneralExpense').onclick=()=>{state.editingExpense=null;resetExpenseModal(null,'general');openModal('expenseModal')};window.editExpense=id=>{const item=state.expenses.find(e=>e.id===id);if(!item)return;state.editingExpense=item;resetExpenseModal(item);openModal('expenseModal')};
+document.getElementById('expenseForm').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget;const id=form.elements.id.value;const payload=readForm(form);delete payload.id;try{const result=await api('/expenses'+(id?'/'+encodeURIComponent(id):''),{method:id?'PUT':'POST',body:JSON.stringify(payload)});closeModal('expenseModal');toast(result.message);await loadFinance();await loadOverview()}catch(err){toast(err.message,true)}};
+window.deleteExpense=async id=>{if(!confirm('ეს ხარჯი აქტიური ფინანსური ანგარიშიდან წაიშალოს?'))return;try{const r=await api(`/expenses/${encodeURIComponent(id)}`,{method:'DELETE'});toast(r.message);await loadFinance();await loadOverview()}catch(e){toast(e.message,true)}};
+
+setPage(location.hash.slice(1)||'overview',false);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state.page==='overview')loadOverview().catch(e=>toast(e.message,true))});
+window.addEventListener('focus',()=>{if(state.page==='overview')loadOverview().catch(e=>toast(e.message,true))});
+setInterval(()=>{if(!document.hidden&&state.page==='overview')loadOverview().catch(e=>toast(e.message,true))},30000);
+</script>
+</body>
+</html>
