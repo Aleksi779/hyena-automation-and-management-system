@@ -145,6 +145,11 @@
     box-shadow: 0 0 0 4px #86efac80, 0 8px 28px #59e88255;
     animation: telegram-purchase-pulse 1.4s ease-in-out 5;
   }
+  .telegram-feature.info-pulse {
+    border-color: #c1ffd1;
+    box-shadow: 0 0 0 5px #86efac90, 0 12px 34px #59e88265;
+    animation: telegram-purchase-pulse 1.4s ease-in-out 3;
+  }
   @keyframes purchase-card-pulse {
     0%, 100% { box-shadow: 0 0 0 3px #ffcd5770, 0 6px 18px #ffc84330; }
     50% { box-shadow: 0 0 0 8px #ffcd5790, 0 10px 32px #ffc84365; transform: translateY(-3px); }
@@ -159,7 +164,7 @@
     100% { box-shadow: 0 0 0 12px transparent; transform: translateY(0); }
   }
   @media (prefers-reduced-motion: reduce) {
-    .payment-focus.pulse, .side-card.purchase-pulse { animation: none; }
+    .payment-focus.pulse, .side-card.purchase-pulse, .telegram-feature.info-pulse { animation: none; }
   }
   dialog { width: min(450px, calc(100% - 28px)); max-height: calc(100dvh - 28px); overflow-y: auto; padding: 20px; }
   dialog::backdrop { background: #1119; }
@@ -427,26 +432,16 @@
 </aside>
 </div>
 <dialog id="telegram-dialog">
-  <h2>სრული ფუნქციონალის გამოსაცდელად დააკავშირეთ Telegram</h2>
-  <p>გთხოვთ, მიბმის მარტივი ნაბიჯები გაიაროთ. Telegram-თან კავშირით შეძლებთ ადმინისტრატორის მხარის ფუნქციების გამოცდასაც.</p>
-  <ol>
-    <li>დააჭირე „ბმულის შექმნას“ — შეიქმნება მხოლოდ შენი პირადი ჩატის დასაკავშირებელი ბმული.</li>
-    <li>გახსენი ბმული Telegram-ის მობილურ აპში ან Telegram Desktop-ში, Hyena-ს ბოტთან დააჭირე Start-ს და დაბრუნდი ამ გვერდზე. კომპიუტერის ბრაუზერში ბმულის გახსნა მიბმას ვერ ასრულებს.</li>
-    <li>კავშირი ავტომატურად შემოწმდება. საჭიროების შემთხვევაში დააჭირე „კავშირის შემოწმებას“.</li>
-  </ol>
-  <p><strong>დაკავშირების შემდეგ Telegram-ზე მიიღებ:</strong></p>
-  <ul>
-    <li>შეკვეთის სრულ მონაცემებსა და დასადასტურებელ ღილაკს;</li>
-    <li>შეტყობინებას, როცა მომხმარებელს ჩანთის შეძენა სურს;</li>
-    <li>გადახდის სქრინს გადასამოწმებლად;</li>
-    <li>ადმინისტრატორის შეტყობინებას, როცა ბოტი პასუხში დარწმუნებული არ არის;</li>
-    <li>Day Delivery-ზე ატვირთვის დამადასტურებელ სქრინს. კურიერის გამოძახება ადმინისტრატორს რჩება.</li>
-  </ul>
+  <h2>Telegram-ის დაკავშირება</h2>
+  <p><strong>გთხოვთ, ერთი მარტივი click-ით დააკავშიროთ Telegram, რათა ადმინისტრატორის ფუნქციები გამოიყენოთ.</strong></p>
+  <p>დააჭირეთ „ბმულის შექმნას“:</p>
+  <button class="action" type="button" id="telegram-create">ბმულის შექმნა</button>
+  <p>შემდეგ გახსენით შექმნილი ბმული Telegram Desktop-ში ან ტელეფონის Telegram აპში და ბოტს დააჭირეთ <strong>Start</strong>-ს.</p>
   <p id="telegram-status" role="status"></p>
   <p><a id="telegram-link" hidden target="_blank" rel="noopener">Telegram-ის აპის გახსნა ↗</a></p>
-  <button class="action" type="button" id="telegram-create">ბმულის შექმნა</button>
   <button class="ghost" type="button" id="telegram-check">კავშირის შემოწმება</button>
   <button class="ghost" type="button" id="telegram-remove" hidden>მიბმის გაუქმება</button>
+  <button class="ghost" type="button" id="telegram-benefits">რას მიიღებ Telegram-ის დაკავშირების შემთხვევაში?</button>
   <form method="dialog"><button class="ghost">დახურვა</button></form>
 </dialog>
 <div id="drop">აქ ჩააგდე ფოტო</div>
@@ -560,6 +555,14 @@ if (isGuestChat) {
   document.getElementById('telegram-open').onclick = () => {
     telegramDialog.showModal();
     guestTelegramStatusPromise = updateTelegram('status');
+  };
+  document.getElementById('telegram-benefits').onclick = () => {
+    telegramDialog.close();
+    telegramCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    telegramCard.classList.remove('info-pulse');
+    void telegramCard.offsetWidth;
+    telegramCard.classList.add('info-pulse');
+    window.setTimeout(() => telegramCard.classList.remove('info-pulse'), 4400);
   };
   document.getElementById('telegram-create').onclick = () => { guestTelegramStatusPromise = updateTelegram('link'); };
   document.getElementById('telegram-check').onclick = () => { guestTelegramStatusPromise = updateTelegram('status'); };
